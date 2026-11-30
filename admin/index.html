@@ -57,8 +57,6 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .marca{font:900 32px/.9 var(--cond);text-transform:uppercase}
 .marca span{color:var(--rosa)}
 .tarjeta .s{margin:8px 0 20px;color:var(--sub)}
-.tarjeta .seg{margin-bottom:18px}
-.tarjeta .seg button{flex:1;padding:0 6px}
 .campo{display:block;margin-bottom:13px}
 .linSw{display:flex!important;align-items:center;gap:10px;min-height:44px;margin:0!important;font:600 14px/1 var(--txt)!important;color:var(--ink)!important}
 .campo>span{display:block;margin-bottom:6px;font:600 12px/1.3 var(--txt);color:var(--sub)}
@@ -399,7 +397,7 @@ button.tarjetaP .arr>span{flex:none}
   .movil .marca{font-size:23px}
   .movilB .donde{margin-left:auto;font-weight:600;font-size:13px;color:#BDB9B1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .menuB{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border:0;border-radius:var(--rb);background:var(--rosa2);color:#1C1C1D;font-weight:600;font-size:14px}
-  .menuM{margin-top:8px;padding:10px;border-radius:22px;background:var(--nav);border:1px solid var(--navB);color:#EDEAE3;box-shadow:0 24px 50px -16px rgba(0,0,0,.75);max-height:calc(100dvh - 92px);overflow:auto}
+  .menuM{position:absolute;top:100%;left:0;right:0;margin-top:8px;padding:10px;border-radius:22px;background:var(--nav);border:1px solid var(--navB);color:#EDEAE3;box-shadow:0 24px 50px -16px rgba(0,0,0,.75);max-height:calc(100dvh - 92px);overflow:auto}
   .menuM nav{display:grid;gap:4px}
   .menuM .nav{height:48px;font-size:15px}
   .menuM .pieS{margin-top:8px;padding-top:10px;border-top:1px solid #38383B}
@@ -446,7 +444,7 @@ button.tarjetaP .arr>span{flex:none}
   .movil .marca{font-size:23px}
   .movilB .donde{margin-left:auto;font-weight:600;font-size:13px;color:#BDB9B1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .menuB{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border:0;border-radius:var(--rb);background:var(--rosa2);color:#1C1C1D;font-weight:600;font-size:14px}
-  .menuM{margin-top:8px;padding:10px;border-radius:22px;background:var(--nav);border:1px solid var(--navB);color:#EDEAE3;box-shadow:0 24px 50px -16px rgba(0,0,0,.75);max-height:calc(100dvh - 92px);overflow:auto}
+  .menuM{position:absolute;top:100%;left:0;right:0;margin-top:8px;padding:10px;border-radius:22px;background:var(--nav);border:1px solid var(--navB);color:#EDEAE3;box-shadow:0 24px 50px -16px rgba(0,0,0,.75);max-height:calc(100dvh - 92px);overflow:auto}
   .menuM nav{display:grid;gap:4px}
   .menuM .nav{height:48px;font-size:15px}
   .menuM .pieS{margin-top:8px;padding-top:10px;border-top:1px solid #38383B}
@@ -466,12 +464,10 @@ button.tarjetaP .arr>span{flex:none}
   <form class="tarjeta" id="fLogin" novalidate>
     <div class="marca">Agrio <span>Art</span> · Panel</div>
     <p class="s" data-en="Sign in to manage the gallery, commissions and orders.">Entra para gestionar la galería, las comisiones y los pedidos.</p>
-    <p class="demo" id="avisoDemo" hidden><span data-en="Demo mode: no database is connected yet. Changes are saved only in this browser. Sign in with any email and the code">Modo demostración: aún no hay base de datos conectada. Los cambios se guardan solo en este navegador. Entra con cualquier correo y el código</span> <b>123456</b>.</p>
-    <div class="seg" role="tablist"><button type="button" role="tab" aria-selected="true" data-modo="codigo" data-en="Email code">Código al correo</button><button type="button" role="tab" aria-selected="false" data-modo="clave" data-en="User and password">Usuario y contraseña</button></div>
-    <label class="campo"><span data-en="Email">Correo</span><input class="entrada" id="lCorreo" type="email" autocomplete="email" required></label>
-    <label class="campo" id="lClaveC" hidden><span data-en="Password">Contraseña</span><input class="entrada" id="lClave" type="password" autocomplete="current-password"></label>
-    <label class="campo" id="lCodigoC" hidden><span data-en="Code">Código</span><input class="entrada" id="lCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*"></label>
-    <button class="boton verde ancho" id="lBoton" data-en="Send me the code">Enviarme el código</button>
+    <p class="demo" id="avisoDemo" hidden><span data-en="Demo mode: no database is connected yet. Changes are saved only in this browser. Sign in with any email and password.">Modo demostración: aún no hay base de datos conectada. Los cambios se guardan solo en este navegador. Entra con cualquier correo y contraseña.</span></p>
+    <label class="campo"><span data-en="User (email)">Usuario (correo)</span><input class="entrada" id="lCorreo" type="email" autocomplete="username" autocapitalize="off" required></label>
+    <label class="campo"><span data-en="Password">Contraseña</span><input class="entrada" id="lClave" type="password" autocomplete="current-password" required></label>
+    <button class="boton verde ancho" id="lBoton" data-en="Sign in">Entrar</button>
     <p class="nota" id="lNota"></p>
   </form>
 </section>
@@ -654,31 +650,14 @@ async function achicar(archivo, maxLado, calidad){
 }
 
 /* ---------- entrar ---------- */
-let modoLogin = DEMO ? "codigo" : "clave", codigoEnviado = false, usuario = "";
-function pintarLogin(){
-  $("#lClaveC").hidden = modoLogin !== "clave"; $("#lCodigoC").hidden = !(modoLogin === "codigo" && codigoEnviado);
-  $("#lBoton").textContent = modoLogin === "clave" ? tr("Entrar", "Sign in") : codigoEnviado ? tr("Entrar", "Sign in") : tr("Enviarme el código", "Send me the code");
-  document.querySelectorAll("#fLogin .seg button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.modo === modoLogin)));
-}
-document.querySelectorAll("#fLogin .seg button").forEach(b => b.addEventListener("click", () => { modoLogin = b.dataset.modo; codigoEnviado = false; $("#lNota").textContent = ""; pintarLogin(); }));
+let usuario = "";
 $("#fLogin").addEventListener("submit", async ev => {
-  ev.preventDefault(); const correo = $("#lCorreo").value.trim().toLowerCase(), nota = $("#lNota"), bt = $("#lBoton");
+  ev.preventDefault(); const correo = $("#lCorreo").value.trim().toLowerCase(), clave = $("#lClave").value, nota = $("#lNota"), bt = $("#lBoton");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)){ nota.textContent = tr("Escribe un correo válido.", "Enter a valid email."); return; }
-  bt.disabled = true;
-  try {
-    if (modoLogin === "codigo" && !codigoEnviado){
-      if (!DEMO){ const {error} = await sb.auth.signInWithOtp({email:correo, options:{shouldCreateUser:false}}); if (error) throw error; }
-      codigoEnviado = true; nota.textContent = DEMO ? tr("Modo demostración: el código es 123456.", "Demo mode: the code is 123456.") : tr("Te enviamos un código a tu correo. Vence en unos minutos.", "We sent a code to your email. It expires in a few minutes."); pintarLogin(); $("#lCodigo").focus();
-    } else if (modoLogin === "codigo"){
-      const cod = $("#lCodigo").value.trim();
-      if (DEMO){ if (cod !== "123456") throw new Error(tr("Código incorrecto.", "Wrong code.")); entrar(correo); }
-      else { const {error} = await sb.auth.verifyOtp({email:correo, token:cod, type:"email"}); if (error) throw error; await comprobarAdmin(correo); }
-    } else {
-      const clave = $("#lClave").value; if (!clave) throw new Error(tr("Escribe la contraseña.", "Enter the password."));
-      if (DEMO) entrar(correo);
-      else { const {error} = await sb.auth.signInWithPassword({email:correo, password:clave}); if (error) throw error; await comprobarAdmin(correo); }
-    }
-  } catch(e){ nota.textContent = /Invalid login|invalid/i.test(e.message) ? tr("Correo, contraseña o código incorrectos.", "Wrong email, password or code.") : e.message || tr("No se pudo entrar.", "Could not sign in."); }
+  if (!clave){ nota.textContent = tr("Escribe la contraseña.", "Enter the password."); return; }
+  bt.disabled = true; nota.textContent = "";
+  try { if (DEMO) entrar(correo); else { const {error} = await sb.auth.signInWithPassword({email:correo, password:clave}); if (error) throw error; await comprobarAdmin(correo); } }
+  catch(e){ nota.textContent = /invalid/i.test(e.message) ? tr("Usuario o contraseña incorrectos.", "Wrong user or password.") : /fetch|network/i.test(e.message) ? tr("No hay conexión. Intenta de nuevo.", "No connection. Try again.") : e.message || tr("No se pudo entrar.", "Could not sign in."); }
   bt.disabled = false;
 });
 async function comprobarAdmin(correo){
@@ -1194,7 +1173,7 @@ VISTAS.ajustes = async c => {
   if (!DEMO){ const {createClient} = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm"); sb = createClient(NUBE.url, NUBE.clave);
     const {data} = await sb.auth.getSession(); if (data.session){ try { await comprobarAdmin(data.session.user.email); return; } catch(e){} } }
   else { $("#avisoDemo").hidden = false; const s = sessionStorage.getItem("agrio-panel-demo-sesion"); if (s){ entrar(s); return; } }
-  $("#vLogin").hidden = false; pintarLogin();
+  $("#vLogin").hidden = false;
 })();
 </script>
 </body></html>
