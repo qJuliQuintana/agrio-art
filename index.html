@@ -124,6 +124,10 @@ dialog{color-scheme:dark}
 .zona{position:absolute;pointer-events:auto;border-radius:4px;transition:box-shadow .15s,background-color .15s}
 .zona:hover,.zona:focus-visible{box-shadow:0 0 0 2px var(--acento),0 0 24px rgba(214,113,140,.45);background:rgba(214,113,140,.08)}
 .zona[hidden]{display:none}
+.zona.ver{border-radius:0}
+.zona.ver:hover,.zona.ver:focus-visible{box-shadow:none;background:none}
+.zona.ver canvas{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transform:scale(1);transition:opacity .18s ease,transform .32s cubic-bezier(.2,.8,.2,1);pointer-events:none;filter:drop-shadow(0 0 3px rgba(214,113,140,.55)) drop-shadow(0 0 18px rgba(214,113,140,.7))}
+.zona.ver:hover canvas,.zona.ver:focus-visible canvas{opacity:1;transform:scale(1.06)}
 .recorrido{position:relative;z-index:0}
 /* ilustraciones en HTML: solo se muestran si el navegador no tiene 3D */
 .sin3d{display:none}
@@ -1476,15 +1480,16 @@ async function cargarCaracter(){
     for (let i = 0; i < a.length; i += 4){ const l = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2], v = Math.max(0, Math.min(1, (235 - l) / 205)); a[i] = R; a[i + 1] = G2; a[i + 2] = B; a[i + 3] = Math.round(v * OP * 255 * (a[i + 3] / 255)); }
     x.putImageData(d, 0, 0);
   } catch(e){}
-  CARACTER = c; CARACTER_GASTADO = gastar(c);
+  CARACTER = c; CARACTER_GASTADO = gastar(c); CARACTER_BORRADO = gastar(c, true);
 }
 /* copia del carácter con desgaste de impresión: motas, zonas raspadas y rayones que dejan ver la caja (solo se borra tinta; la caja no cambia) */
-let CARACTER_GASTADO = null;
-function gastar(src){
+let CARACTER_GASTADO = null, CARACTER_BORRADO = null;
+function gastar(src, borrado = false){   // borrado: mucho más desgaste y la tinta muy tenue
   const c = document.createElement("canvas"); c.width = src.width; c.height = src.height; const x = c.getContext("2d"), W = c.width, H = c.height;
   x.drawImage(src, 0, 0); x.globalCompositeOperation = "destination-out";
-  let s = 7; const az = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const zonas = [[.22, .2, .2], [.78, .3, .16], [.62, .74, .22], [.3, .68, .14], [.5, .12, .12]];   // zonas gastadas (x, y, radio), en fracción del dibujo
+  let s = borrado ? 31 : 7; const az = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const zonas = borrado ? [[.2, .22, .26], [.72, .18, .22], [.5, .5, .2], [.18, .72, .24], [.8, .62, .26], [.45, .88, .2], [.62, .34, .14]]
+    : [[.22, .2, .2], [.78, .3, .16], [.62, .74, .22], [.3, .68, .14], [.5, .12, .12]];   // zonas gastadas (x, y, radio), en fracción del dibujo
   zonas.forEach(([zx, zy, zr]) => { const cx = zx * W, cy = zy * H, r = zr * W;
     for (let i = 0; i < 26; i++){ const a = az() * 6.283, d = Math.pow(az(), .7) * r, rr = r * (.12 + az() * .3), px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d;
       const g = x.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, `rgba(0,0,0,${.55 + az() * .45})`); g.addColorStop(.7, `rgba(0,0,0,${.25 + az() * .3})`); g.addColorStop(1, "rgba(0,0,0,0)");
@@ -1496,6 +1501,7 @@ function gastar(src){
   for (let i = 0; i < 7; i++){ const x0 = az() * W, y0 = az() * H, an = -.5 + az() * 1.2, L = W * (.18 + az() * .35);
     x.strokeStyle = `rgba(0,0,0,${.55 + az() * .4})`; x.lineWidth = 1.2 + az() * 3.2; x.beginPath(); x.moveTo(x0, y0);
     x.quadraticCurveTo(x0 + Math.cos(an) * L / 2 + (az() - .5) * 30, y0 + Math.sin(an) * L / 2 + (az() - .5) * 30, x0 + Math.cos(an) * L, y0 + Math.sin(an) * L); x.stroke(); }
+  if (borrado){ x.fillStyle = "rgba(0,0,0,.5)"; x.fillRect(0, 0, W, H); }   // casi borrado: lo que queda de tinta, a la mitad
   return c;
 }
 async function cargarImagenes(){
@@ -1531,6 +1537,7 @@ function P(x, dib){
     ancho(s, font, ls = 0){ x.font = font; if ("letterSpacing" in x) x.letterSpacing = ls + "px"; const w = x.measureText(s).width; if ("letterSpacing" in x) x.letterSpacing = "0px"; return w; },
     rect(px, py, w, h, color){ if (dib){ x.fillStyle = color; x.fillRect(px, py, w, h); } },
     marco(px, py, w, h, color, lw){ if (dib){ x.strokeStyle = color; x.lineWidth = lw; x.strokeRect(px + lw / 2, py + lw / 2, w - lw, h - lw); } },
+    marcoGrano(px, py, w, h, color, lw){ if (dib){ x.strokeStyle = patronGrano(x, color); x.lineWidth = lw; x.strokeRect(px + lw / 2, py + lw / 2, w - lw, h - lw); } },
     ovalo(cx, cy, rx, ry, color, lw, rot = 0){ if (dib){ x.strokeStyle = color; x.lineWidth = lw; x.beginPath(); x.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2); x.stroke(); } },
     estrella(px, py, s, color = COL.deco){ if (dib){ const pth = new Path2D(); pth.addPath(ESTRELLA, new DOMMatrix([s / 16, 0, 0, s / 16, px, py])); x.fillStyle = patronGrano(x, color); x.fill(pth); } },
     rectGrano(px, py, w, h, color){ if (dib){ x.fillStyle = patronGrano(x, color); x.fillRect(px, py, w, h); } },
@@ -1567,8 +1574,9 @@ function caracterSuelto(p, cx, cy, w, grados, im = CARACTER){
 function cara1(x, dib, alto, cel){
   const p = P(x, dib), M = 64, fs = cel ? 1.3 : 1;
   const T = 245; ["AGRIO", "ART"].forEach((l, i) => p.txt(l, M - 12, 34 + i * T * .82, `900 ${T}px ${FU.cond}`, COL.papel));
-  caracterSuelto(p, 600, 790, 230, 6);   // el carácter, donde antes iba la etiqueta de Cuidado
-  [[.14, 905, 48], [.88, 880, 40]].forEach(([f, yy, sz]) => p.estrella(f * 1000 - sz / 2, yy, sz));   // solo dos estrellas en la cara 1
+  // el carácter grande (cerca del 12 % de la cara) en la esquina inferior derecha: se sale por el borde, así que queda cortado, y está casi borrado
+  { const H = 1000, w = 400; caracterSuelto(p, 1000 - w * .3, H - w * .3, w, -6, CARACTER_BORRADO); }   // 1000: alto visible de la cara cuando la caja es cubo
+  [[.14, 905, 48], [.52, 900, 40]].forEach(([f, yy, sz]) => p.estrella(f * 1000 - sz / 2, yy, sz));   // solo dos estrellas en la cara 1
   return [];
 }
 /* Parte 1 de la cara de al lado: el texto de la galería (solo texto, como ref11) y el botón de comisión. */
@@ -1626,8 +1634,8 @@ function caraGaleria(x, dib, cel){
   });
   y += 50;
   const specs = t("k_spec").split("·"), cw = AN / specs.length;
+  caracterSuelto(p, 862, y + 62 * fs + 92, 110, 14, CARACTER_GASTADO);   // copia gastada, a la derecha antes de las ilustraciones; va antes del texto para quedar detrás si lo pisa
   specs.forEach((sp, i) => { const cx = M + i * cw; if (i) p.rect(cx, y, 2, 62 * fs, "rgba(169,167,162,.5)"); div(sp).forEach((l, j) => p.txt(l.toUpperCase(), cx + (i ? 24 : 0), y + j * 28 * fs, `700 ${19 * fs}px ${FU.mono}`, COL.gris)); });
-  caracterSuelto(p, 862, y + 62 * fs + 92, 92, 14, CARACTER_GASTADO);   // copia pequeña y gastada, a la derecha antes de las ilustraciones
   y += 62 * fs + 150;
   return {alto:y, zonas};
 }
@@ -1645,7 +1653,8 @@ function caraIlus(x, dib, cel){
   let y = 70;
   marcas.ilu = 0;
   const TI = cel ? 124 : 156; p.txt(t("k_ilu").toUpperCase(), 500, y, `900 ${TI}px ${FU.cond}`, COL.papel, "center"); y += TI * .86 + 46;
-  // las instrucciones de compra ya no van en la caja: están en el carrito, que es donde se compra
+  // las instrucciones de compra están en el carrito; aquí solo queda la nota de que los precios son de referencia, justo antes de la galería
+  { const fn = `400 ${12 * fs}px ${FU.sans}`; p.envolver(t("k_ref_compra"), AN, fn).forEach(l => { p.txt(l, M, y, fn, COL.deco); y += 12 * fs * 1.45; }); y += 30; }
   // rejilla pareja: fichas del mismo tamaño, 3 por fila (2 en celular). Cada ficha es una sola región (ley de región común):
   // la imagen y su información comparten el mismo fondo; dentro de la ficha los espacios son cortos y entre fichas más largos (proximidad)
   const COLS = cel ? 2 : 3, G2 = 36, cw = (AN - (COLS - 1) * G2) / COLS, fh = cw * 1.22, f2 = fs * (cel ? .9 : 1), PI = 18 * f2;
@@ -1657,9 +1666,11 @@ function caraIlus(x, dib, cel){
     let x0 = 500 - (obras.length * cw + (obras.length - 1) * G2) / 2;
     obras.forEach(o => {
       const disp = !o.agotada, en = carrito.includes(o.id), im = IMG[o.id], xi = x0 + PI, wi = cw - 2 * PI;
-      p.rect(x0, y, cw, altoFicha, "#28282a");
-      if (im){ const iw = im.width, ih = im.height, k = Math.min(wi / iw, (fh - 2 * PI) / ih), w = iw * k, h = ih * k; p.img(im, x0 + (cw - w) / 2, y + PI + (fh - 2 * PI - h) / 2, w, h); }
-      zonas.push({tipo:"ver", id:o.id, x:x0, y, w:cw, h:fh, etq:t("ver_grande") + ": " + o.t[LANG]});
+      p.marcoGrano(x0, y, cw, altoFicha, COL.deco, 3);   // cada obra se agrupa con un borde gris granulado (sin fondo)
+      let lam = null;
+      if (im){ const iw = im.width, ih = im.height, k = Math.min(wi / iw, (fh - 2 * PI) / ih), w = iw * k, h = ih * k; p.img(im, x0 + (cw - w) / 2, y + PI + (fh - 2 * PI - h) / 2, w, h);
+        lam = {x:(cw - w) / 2 / cw, y:(PI + (fh - 2 * PI - h) / 2) / fh, w:w / cw, h:h / fh}; }
+      zonas.push({tipo:"ver", id:o.id, x:x0, y, w:cw, h:fh, lam, agot:!disp, f2, etq:t("ver_grande") + ": " + o.t[LANG]});
       // disponible: sin etiqueta; agotada: banda gris carbón translúcida cruzada, sin etiqueta
       const est = (disp ? t("k_disp") : t("k_agot")).toUpperCase();
       if (!disp && dib){
@@ -2072,12 +2083,13 @@ function texBola(){
   return texDeCanvas(c);
 }
 /* el papel 3D lleva lo mismo que el de la página (medido de ella), para caer y desplegarse; ya liso, se cambia por el de la página */
-function texPapel(){
+function texPapel(soloPapel = false){
   const el = papelDOM, P = G.papel, k = Math.min(2.2, 4096 / Math.max(P.W, P.H)), c = document.createElement("canvas"); c.width = Math.round(P.W * k); c.height = Math.round(P.H * k);
   const x = c.getContext("2d"); x.scale(k, k);
   x.fillStyle = "#F2EEE5"; x.fillRect(0, 0, P.W, P.H);
   for (let i = 0; i < 500; i++){ const a = rH(i, 7, 1) * P.W, b = rH(i, 7, 2) * P.H, l = 2 + rH(i, 7, 3) * 7, an = rH(i, 7, 4) * 6.28; x.strokeStyle = `rgba(60,40,20,${.03 + rH(i, 7, 5) * .05})`; x.lineWidth = .5;
     x.beginPath(); x.moveTo(a, b); x.lineTo(a + Math.cos(an) * l, b + Math.sin(an) * l); x.stroke(); }
+  if (soloPapel) return texDeCanvas(c);   // el papel que cae y se despliega va en blanco: el contenido aparece ya liso (antes se veía repetido en los pliegues)
   const r0 = el.getBoundingClientRect(), R = e => { const r = e.getBoundingClientRect(); return {x:r.left - r0.left, y:r.top - r0.top, w:r.width, h:r.height}; };
   const rr = (a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
   el.querySelectorAll(".pf-ficha").forEach(f => { const q = R(f); x.fillStyle = "rgba(255,253,247,.42)"; x.fillRect(q.x, q.y, q.w, q.h);
@@ -2105,7 +2117,7 @@ function texPapel(){
 function armarPapel3D(){
   const P = G.papel, hU = 1000 * P.H / P.W, sy = Math.min(150, Math.max(60, Math.round(64 * P.H / P.W)));
   if (COM.papel){ COM.grupo.remove(COM.papel.g); COM.papel.hj.geo.dispose(); COM.papel.mat.map.dispose(); COM.papel.mat.dispose(); }
-  const hj = hojaArrugada(1000, hU, 3.3, .13, 64, sy), mat = nitido(new THREE.MeshStandardMaterial({map:texPapel(), roughness:.95, metalness:0, side:THREE.DoubleSide, transparent:true}));
+  const hj = hojaArrugada(1000, hU, 3.3, .13, 64, sy), mat = nitido(new THREE.MeshStandardMaterial({map:texPapel(true), roughness:.95, metalness:0, side:THREE.DoubleSide, transparent:true}));
   hj.org = .5; arrugar(hj, 0); const g = new THREE.Group(); g.add(new THREE.Mesh(hj.geo, mat)); COM.grupo.add(g);
   COM.papel = {g, hj, mat};
 }
@@ -2222,6 +2234,18 @@ function construir(){
 /* ---------- Zonas tocables sobre lo impreso (botones reales, alineados con la caja) ---------- */
 const capa = document.getElementById("zonas");
 const FORM = {nombre:"", correo:"", encuadre:"", specs:"", formato:"dig"};   // encuadre: solo si se eligió una tarjeta   // lo escrito se conserva al reimprimir la caja
+/* la obra seleccionada (mouse encima o foco) se agranda un poco con brillo salmón: la zona lleva una copia de la lámina impresa, igual que en la caja */
+function laminaZona(b, z){
+  const im = IMG[z.id]; if (!im) return; b.classList.add("ver");
+  const s = 2, W = Math.round(z.w * s), H = Math.round(z.h * s), c = document.createElement("canvas"); c.width = W; c.height = H; c.setAttribute("aria-hidden", "true");
+  const x = c.getContext("2d"), L = z.lam; x.drawImage(im, L.x * W, L.y * H, L.w * W, L.h * H);
+  if (z.agot){ const f2 = z.f2 * s, est = t("k_agot").toUpperCase(), bH = 56 * f2;
+    x.save(); x.beginPath(); x.rect(0, 0, W, H); x.clip(); x.translate(W / 2, H / 2); x.rotate(rad(-14));
+    x.fillStyle = "rgba(83,86,90,.86)"; x.fillRect(-W, -bH / 2, W * 2, bH);
+    x.font = `900 ${30 * f2}px ${FU.cond}`; x.fillStyle = "#E2E0DB"; x.textAlign = "center"; x.textBaseline = "middle"; if ("letterSpacing" in x) x.letterSpacing = 3 * f2 + "px";
+    x.fillText([est, est, est, est].join("  ·  "), 0, 2 * f2); x.restore(); }
+  b.appendChild(c);
+}
 function armarZonas(){
   capa.innerHTML = "";
   G.zonas.forEach((z, i) => {
@@ -2232,6 +2256,7 @@ function armarZonas(){
         b.value = FORM[z.campo] || ""; b.addEventListener("input", () => { FORM[z.campo] = b.value; b.classList.remove("falta"); }); }
       b.className = "zona campo";
     } else { b = document.createElement("button"); b.type = "button"; b.className = "zona" + (z.tipo === "opcion" ? " opcion" : ""); if (z.tipo === "opcion") b.setAttribute("aria-pressed", String(FORM.formato === z.valor)); }
+    if (z.tipo === "ver" && z.lam) laminaZona(b, z);
     b.hidden = true; b.setAttribute("aria-label", z.etq); b.dataset.i = i; capa.appendChild(b); z.el = b;
   });
 }
@@ -2601,15 +2626,17 @@ function animarCom(s){
   if (P && !COM.papel) COM.papelC = suave3(pinza((p - COM.pS) / Math.max(1, COM.pE - COM.pS)));
   if (COM.papel && P){
     const pp = COM.papel, kA = pinza((p - COM.qS) / (VP.h * .34)), c = kA < 1 ? 0 : suave3(pinza((p - COM.pS) / Math.max(1, COM.pE - COM.pS)));
-    COM.papelC = c; pp.g.visible = abierta && kA > 0 && c < 1;
+    COM.papelC = c; pp.g.visible = abierta && kA > 0 && c < .88;
     if (pp.g.visible){
-      arrugar(pp.hj, c);
-      const top = G.yCab, hW = P.H * G.uR, yC = top - hW / 2, yBola = top - P.W * .17 * G.uR, kx = suave3(pinza((kA - .3) / .7)), gir = (1 - c) * (1 + kA * 3);
-      pp.g.position.set(lerp(0, G.xPapel, kx), caer(kA, yB0, lerp(yBola, yC, c)), lerp(0, G.zR, kx));
+      // la forma y el lugar terminan al 85 %: el contenido (papel de la página) aparece del 80 al 88 %, con el papel ya liso y quieto; en el celular la sección queda en ~91 %
+      const cg = pinza(c / .85);
+      arrugar(pp.hj, cg);
+      const top = G.yCab, hW = P.H * G.uR, yC = top - hW / 2, yBola = top - P.W * .17 * G.uR, kx = suave3(pinza((kA - .3) / .7)), gir = (1 - cg) * (1 + kA * 3);
+      pp.g.position.set(lerp(0, G.xPapel, kx), caer(kA, yB0, lerp(yBola, yC, cg)), lerp(0, G.zR, kx));
       pp.g.scale.setScalar(P.esc);
-      { const g0 = 1 + kA * 3, e = suave3(Math.min(1, c * 1.6)), des = v => v * (1 - e) + Math.round(v / 6.2832) * 6.2832 * e;   // al abrirse, deja de girar por el camino más corto
+      { const g0 = 1 + kA * 3, e = suave3(Math.min(1, cg * 1.6)), des = v => v * (1 - e) + Math.round(v / 6.2832) * 6.2832 * e;   // al abrirse, deja de girar por el camino más corto
         pp.g.rotation.set(des(g0 * .9), des(g0 * 1.4), des(g0 * .6)); }
-      pp.mat.opacity = 1 - pinza((c - .965) / .035);
+      pp.mat.opacity = 1 - pinza((c - .82) / .06);   // el papel 3D (en blanco) se va mientras aparece el de la página, que está debajo
     }
     // las otras bolas: caen detrás y se quedan arrugadas, a los lados del papel
     const r = (G.cel ? 28 : 44), sB = r * G.uR / 48, top = G.yCab, W = P.W, H = P.H;
@@ -2639,10 +2666,10 @@ function moverBloques(){
   reglasCom.classList.toggle("ver", kT > 0 && yV + G.cabH > -20 && yV < vh + 20);
   Object.assign(reglasCom.style, {left:G.cabX + "px", transform:`translateY(${yV.toFixed(1)}px) rotate(${giro.toFixed(2)}deg)`, transformOrigin:"50% 0", opacity:pinza(kT / .12).toFixed(3)});
   // r47: el papel de la página, en el mismo lugar que el papel 3D; aparece cuando este ya quedó liso
-  if (G.papel){ const yP = proyectar(vC.set(0, G.yCab, zR))[1], c = COM.papelC || 0, vis = c > .7 && yP < vh + 60 && yP + G.papel.H > -60;
+  if (G.papel){ const yP = proyectar(vC.set(0, G.yCab, zR))[1], c = COM.papelC || 0, vis = c > .78 && yP < vh + 60 && yP + G.papel.H > -60;
     if (!vis && papelDOM.classList.contains("ver")){ const f = papelDOM.querySelector(".pf-fichas.mas"); if (f && f.scrollLeft) f.scrollLeft = 0; }   // al volver a abrirse, la fila empieza en la primera
-    papelDOM.classList.toggle("ver", vis); papelDOM.inert = c < .96;
-    Object.assign(papelDOM.style, {transform:`translate(${G.papel.x.toFixed(1)}px, ${yP.toFixed(1)}px)`, opacity:pinza((c - .96) / .04).toFixed(3)}); }
+    papelDOM.classList.toggle("ver", vis); papelDOM.inert = c < .88;
+    Object.assign(papelDOM.style, {transform:`translate(${G.papel.x.toFixed(1)}px, ${yP.toFixed(1)}px)`, opacity:pinza((c - .8) / .08).toFixed(3)}); }   // el contenido aparece cuando el papel ya está liso
   // el formulario (de vidrio), debajo del papel
   const yF = proyectar(vC.set(0, G.yForm, zR))[1];
   const vis = yF < vh + 40 && yF + G.formH > -40;
