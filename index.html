@@ -15,6 +15,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>
 document.documentElement.classList.add("cargando");
+document.documentElement.classList.add("fondo-carga");   // la web usa el mismo fondo de la pantalla de carga: negro con grano y manchas salmón en movimiento
 (function(){
   /* El idioma sale del navegador: español si cualquiera de sus idiomas es español. Solo si lo cambias con el botón, se respeta durante esta visita. */
   var l=null;try{l=sessionStorage.getItem("agrio-idioma")}catch(e){}
@@ -63,14 +64,20 @@ dialog{color-scheme:dark}
 /* ---------- Carga: el carácter y "Agrio gallery" se dibujan por contorno en blanco granulado sobre negro con grano y salmón en movimiento ---------- */
 .carga{position:fixed;inset:0;z-index:100;overflow:hidden;background:#111112;transition:opacity .8s ease}
 .carga .fondo{position:absolute;inset:0;pointer-events:none}
-.carga .fondo i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(214,113,140,.78),rgba(214,113,140,.26) 55%,rgba(214,113,140,0));will-change:transform}
-.carga .fondo i:nth-child(1){width:80vmax;height:80vmax;left:-30vmax;top:35%;animation:mancha1 11s ease-in-out infinite alternate}
-.carga .fondo i:nth-child(2){width:70vmax;height:70vmax;right:-32vmax;top:-30vmax;opacity:.75;animation:mancha2 13s ease-in-out infinite alternate}
-.carga .fondo i:nth-child(3){width:50vmax;height:50vmax;left:38%;bottom:-34vmax;opacity:.5;animation:mancha3 9s ease-in-out infinite alternate}
+.fondo i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(214,113,140,.78),rgba(214,113,140,.26) 55%,rgba(214,113,140,0));will-change:transform}
+.fondo i:nth-child(1){width:80vmax;height:80vmax;left:-30vmax;top:35%;animation:mancha1 11s ease-in-out infinite alternate}
+.fondo i:nth-child(2){width:70vmax;height:70vmax;right:-32vmax;top:-30vmax;opacity:.75;animation:mancha2 13s ease-in-out infinite alternate}
+.fondo i:nth-child(3){width:50vmax;height:50vmax;left:38%;bottom:-34vmax;opacity:.5;animation:mancha3 9s ease-in-out infinite alternate}
 @keyframes mancha1{0%{transform:translate(0,0) scale(1)}33%{transform:translate(38vw,-22vh) scale(1.2)}66%{transform:translate(14vw,-46vh) scale(.88)}100%{transform:translate(52vw,-8vh) scale(1.1)}}
 @keyframes mancha2{0%{transform:translate(0,0) scale(1)}33%{transform:translate(-34vw,26vh) scale(.85)}66%{transform:translate(-56vw,8vh) scale(1.15)}100%{transform:translate(-20vw,44vh) scale(.95)}}
 @keyframes mancha3{0%{transform:translate(0,0) scale(1)}33%{transform:translate(-42vw,-18vh) scale(1.25)}66%{transform:translate(10vw,-36vh) scale(.9)}100%{transform:translate(-26vw,-48vh) scale(1.1)}}
-@media (prefers-reduced-motion:reduce){.carga .fondo i{animation:none}}
+@media (prefers-reduced-motion:reduce){.fondo i{animation:none}}
+/* la web con el mismo fondo de la pantalla de carga (negro con grano y manchas salmón en movimiento) */
+.fondo-web{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+html.fondo-carga .fondo-web{display:block}
+html.fondo-carga,html.fondo-carga body{background:#111112}
+html.fondo-carga body::before{opacity:.16;background-image:var(--grano);mix-blend-mode:screen;z-index:1}
+html.fondo-carga body::after{background:none}
 .carga::after{content:"";position:absolute;inset:0;opacity:.16;background-image:var(--grano);mix-blend-mode:screen;pointer-events:none}
 .carga .trazoC{position:absolute;top:50%;left:50%;translate:-50% -50%;width:min(560px,84vw);height:auto;overflow:visible;transition:opacity .6s ease,filter .6s ease}
 .carga .trazoC path{fill:#FAF9F6;fill-opacity:0;stroke:#FAF9F6;stroke-opacity:0;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
@@ -124,10 +131,9 @@ dialog{color-scheme:dark}
 .zona{position:absolute;pointer-events:auto;border-radius:4px;transition:box-shadow .15s,background-color .15s}
 .zona:hover,.zona:focus-visible{box-shadow:0 0 0 2px var(--acento),0 0 24px rgba(214,113,140,.45);background:rgba(214,113,140,.08)}
 .zona[hidden]{display:none}
-.zona.ver{border-radius:0}
-.zona.ver:hover,.zona.ver:focus-visible{box-shadow:none;background:none}
-.zona.ver canvas{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transform:scale(1);transition:opacity .18s ease,transform .32s cubic-bezier(.2,.8,.2,1);pointer-events:none;filter:drop-shadow(0 0 3px rgba(214,113,140,.55)) drop-shadow(0 0 18px rgba(214,113,140,.7))}
-.zona.ver:hover canvas,.zona.ver:focus-visible canvas{opacity:1;transform:scale(1.06)}
+.zona.en-ficha:hover,.zona.en-ficha:focus-visible{box-shadow:none;background:none;outline:none}
+.zona.ficha{pointer-events:none;border-radius:6px;transition:background-color .3s ease,box-shadow .3s ease}
+.zona.ficha.on{background:rgba(214,113,140,.13);box-shadow:0 0 34px rgba(214,113,140,.5),0 0 10px rgba(214,113,140,.3)}
 .recorrido{position:relative;z-index:0}
 /* ilustraciones en HTML: solo se muestran si el navegador no tiene 3D */
 .sin3d{display:none}
@@ -509,15 +515,17 @@ html.tactil .pf-hoja{box-shadow:inset 0 0 18px rgba(110,88,58,.14)}
 .pf-hoja::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.62;filter:url(#arrugaPapel);background:#fff}
 .pf-fib{position:absolute;inset:0;pointer-events:none;opacity:.28;mix-blend-mode:multiply;filter:url(#fibraPapel);background:#fff}
 .pf-hoja>*:not(.pf-fib){position:relative;z-index:1}
+.pf-hoja>.pf-car{position:absolute;z-index:0;left:-11%;bottom:-6%;width:clamp(170px,32%,380px);opacity:.22;rotate:10deg;pointer-events:none;user-select:none}
 .pf-tit{white-space:nowrap}
 /* las fichas: borde de marcador hecho a mano; se eligen tocándolas */
-.pf-ficha{border:0;background:rgba(255,253,247,.42);rotate:var(--rot,0deg);transition:opacity .25s,translate .2s}
+.pf-ficha{border:0;background:none;rotate:var(--rot,0deg);transition:opacity .25s,translate .2s}
 @media (hover:hover){ .pf-ficha:hover{translate:0 -3px} }
 .pf-ficha[aria-pressed="true"]::before,.pf-ficha[aria-pressed="true"]::after{display:none}
 .pf-borde,.pf-sel{position:absolute;pointer-events:none;overflow:visible}
-.pf-borde{inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);filter:url(#marcador)}
+.pf-borde{inset:-4px;z-index:-1;width:calc(100% + 8px);height:calc(100% + 8px);filter:url(#marcador)}
 .pf-borde path{fill:none;stroke:#1C1C1D;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.pf-borde path+path{stroke-width:1.1;opacity:.45}
+.pf-borde path+path{display:none}
+.pf-borde path:first-child{fill:rgba(255,253,247,.42)}
 .pf-sel{inset:-18px;width:calc(100% + 36px);height:calc(100% + 36px);filter:url(#marcador)}
 .pf-sel path{fill:none;stroke:#C6647E;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1.1;stroke-dashoffset:1.05;transition:stroke-dashoffset .7s cubic-bezier(.6,0,.3,1)}
 .pf-sel path:nth-child(2){stroke-width:1.6;opacity:.6;transition-delay:.1s}
@@ -653,6 +661,7 @@ window.CARGA = (() => {
 })();
 </script>
 
+<div class="fondo fondo-web" aria-hidden="true"><i></i><i></i><i></i></div>
 <!-- ================= Cabecera ================= -->
 <header class="cab">
   <p class="izq chip" data-t="cab_oficio">Tattoo artist · Ilustrador</p>
@@ -1480,15 +1489,27 @@ async function cargarCaracter(){
     for (let i = 0; i < a.length; i += 4){ const l = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2], v = Math.max(0, Math.min(1, (235 - l) / 205)); a[i] = R; a[i + 1] = G2; a[i + 2] = B; a[i + 3] = Math.round(v * OP * 255 * (a[i + 3] / 255)); }
     x.putImageData(d, 0, 0);
   } catch(e){}
-  CARACTER = c; CARACTER_GASTADO = gastar(c); CARACTER_BORRADO = gastar(c, true);
+  CARACTER = c; CARACTER_GASTADO = gastar(c, 1); CARACTER_BORRADO = gastar(c, 2); CURITA = gastar(dibujarCurita(), 1);
 }
 /* copia del carácter con desgaste de impresión: motas, zonas raspadas y rayones que dejan ver la caja (solo se borra tinta; la caja no cambia) */
-let CARACTER_GASTADO = null, CARACTER_BORRADO = null;
-function gastar(src, borrado = false){   // borrado: mucho más desgaste y la tinta muy tenue
+let CARACTER_GASTADO = null, CARACTER_BORRADO = null, CURITA = null;
+/* carácter 2: la curita que el carácter principal tiene en la nariz, dibujada sola con la misma tinta */
+function dibujarCurita(){
+  const W = 600, H = 260, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"), [R, G2, B] = TINTA_CAR;
+  x.strokeStyle = x.fillStyle = `rgba(${R},${G2},${B},.55)`; x.lineWidth = 15; x.lineCap = x.lineJoin = "round";
+  const banda = new Path2D(); banda.moveTo(80, 70); banda.quadraticCurveTo(300, 20, 520, 70); banda.quadraticCurveTo(590, 85, 570, 140); banda.quadraticCurveTo(552, 200, 500, 196);
+  banda.quadraticCurveTo(300, 170, 100, 196); banda.quadraticCurveTo(48, 200, 30, 140); banda.quadraticCurveTo(10, 85, 80, 70); x.stroke(banda);
+  const pad = new Path2D(); pad.moveTo(215, 62); pad.quadraticCurveTo(300, 48, 385, 62); pad.quadraticCurveTo(410, 120, 385, 182); pad.quadraticCurveTo(300, 172, 215, 182); pad.quadraticCurveTo(190, 120, 215, 62); x.stroke(pad);
+  [[262, 98], [338, 98], [262, 146], [338, 146]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 13, 0, 6.283); x.fill(); });
+  x.lineWidth = 9; [[110, 100, 104, 150], [150, 92, 145, 160], [450, 92, 455, 160], [490, 100, 496, 150]].forEach(([a, b, c2, d]) => { x.beginPath(); x.moveTo(a, b); x.lineTo(c2, d); x.stroke(); });
+  return c;
+}
+function gastar(src, nivel = 0){   // 0 gastado, 1 más incompleto, 2 casi borrado (además la tinta muy tenue)
+  const borrado = nivel === 2;
   const c = document.createElement("canvas"); c.width = src.width; c.height = src.height; const x = c.getContext("2d"), W = c.width, H = c.height;
   x.drawImage(src, 0, 0); x.globalCompositeOperation = "destination-out";
-  let s = borrado ? 31 : 7; const az = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const zonas = borrado ? [[.2, .22, .26], [.72, .18, .22], [.5, .5, .2], [.18, .72, .24], [.8, .62, .26], [.45, .88, .2], [.62, .34, .14]]
+  let s = [7, 19, 31][nivel] || 7; const az = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const zonas = nivel ? [[.2, .22, .26], [.72, .18, .22], [.5, .5, .2], [.18, .72, .24], [.8, .62, .26], [.45, .88, .2], [.62, .34, .14]]
     : [[.22, .2, .2], [.78, .3, .16], [.62, .74, .22], [.3, .68, .14], [.5, .12, .12]];   // zonas gastadas (x, y, radio), en fracción del dibujo
   zonas.forEach(([zx, zy, zr]) => { const cx = zx * W, cy = zy * H, r = zr * W;
     for (let i = 0; i < 26; i++){ const a = az() * 6.283, d = Math.pow(az(), .7) * r, rr = r * (.12 + az() * .3), px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d;
@@ -1575,7 +1596,7 @@ function cara1(x, dib, alto, cel){
   const p = P(x, dib), M = 64, fs = cel ? 1.3 : 1;
   const T = 245; ["AGRIO", "ART"].forEach((l, i) => p.txt(l, M - 12, 34 + i * T * .82, `900 ${T}px ${FU.cond}`, COL.papel));
   // el carácter grande (cerca del 12 % de la cara) en la esquina inferior derecha: se sale por el borde, así que queda cortado, y está casi borrado
-  { const H = 1000, w = 400; caracterSuelto(p, 1000 - w * .3, H - w * .3, w, -6, CARACTER_BORRADO); }   // 1000: alto visible de la cara cuando la caja es cubo
+  { const H = 1000, w = 500; caracterSuelto(p, 1000 - w * .3, H - w * .3, w, -6, CARACTER_BORRADO); }   // 1000: alto visible de la cara cuando la caja es cubo
   [[.14, 905, 48], [.52, 900, 40]].forEach(([f, yy, sz]) => p.estrella(f * 1000 - sz / 2, yy, sz));   // solo dos estrellas en la cara 1
   return [];
 }
@@ -1611,7 +1632,8 @@ function caraGaleria(x, dib, cel){
     const ultima = li === lineas.length - 1, total = l.reduce((s, o) => s + o.ww, 0), sobra = AN - total - (l.length - 1) * esp;
     // hueco donde puede ir un ícono: nunca junto a la frase resaltada (el óvalo); como mucho tres íconos en todo el texto
     const libres = l.map((o, k) => k).filter(k => k < l.length - 1 && !l[k].hl && !l[k + 1].hl);
-    const enHueco = libres.length ? libres[Math.floor(libres.length / 2)] : -1;
+    let enHueco = libres.length ? libres[Math.floor(libres.length / 2)] : -1;
+    if (enHueco >= 0 && /^se$/i.test(l[enHueco].w) && /^vuelve$/i.test(l[enHueco + 1].w)) enHueco = -1;   // sin estrella entre "se" y "vuelve"
     let icono = null, ancho = 0;
     if (!ultima && deco < 3 && enHueco >= 0 && sobra > esp * 3.2){ icono = "estrella"; deco++; ancho = Math.min(PT * 1.4, sobra * .6); }
     // el hueco del ícono cuenta doble (un espacio a cada lado), así la línea termina justo en el margen
@@ -1634,7 +1656,8 @@ function caraGaleria(x, dib, cel){
   });
   y += 50;
   const specs = t("k_spec").split("·"), cw = AN / specs.length;
-  caracterSuelto(p, 862, y + 62 * fs + 92, 110, 14, CARACTER_GASTADO);   // copia gastada, a la derecha antes de las ilustraciones; va antes del texto para quedar detrás si lo pisa
+  // copia gastada a la derecha, más abajo: el título ILUSTRACIONES (que empieza 70 por debajo del final de esta parte) le pasa por encima y deja ver un poco más de la mitad
+  { const w = 127, fin = y + 62 * fs + 150, cap = 18; caracterSuelto(p, 862, fin + 70 + cap + w * .45 - w / 2, w, 14, CARACTER_GASTADO); }   // cap: el alto de mayúscula empieza un poco más abajo que la caja del texto
   specs.forEach((sp, i) => { const cx = M + i * cw; if (i) p.rect(cx, y, 2, 62 * fs, "rgba(169,167,162,.5)"); div(sp).forEach((l, j) => p.txt(l.toUpperCase(), cx + (i ? 24 : 0), y + j * 28 * fs, `700 ${19 * fs}px ${FU.mono}`, COL.gris)); });
   y += 62 * fs + 150;
   return {alto:y, zonas};
@@ -1654,10 +1677,13 @@ function caraIlus(x, dib, cel){
   marcas.ilu = 0;
   const TI = cel ? 124 : 156; p.txt(t("k_ilu").toUpperCase(), 500, y, `900 ${TI}px ${FU.cond}`, COL.papel, "center"); y += TI * .86 + 46;
   // las instrucciones de compra están en el carrito; aquí solo queda la nota de que los precios son de referencia, justo antes de la galería
-  { const fn = `400 ${12 * fs}px ${FU.sans}`; p.envolver(t("k_ref_compra"), AN, fn).forEach(l => { p.txt(l, M, y, fn, COL.deco); y += 12 * fs * 1.45; }); y += 30; }
+  { const fz = 12 * fs, fn = `400 ${fz}px ${FU.sans}`, ic = fz * 1.3, nota = t("k_ref_compra").replace(/^\*\s*/, "");
+    if (dib){ x.save(); x.strokeStyle = x.fillStyle = COL.deco; x.lineWidth = Math.max(1.2, fz * .1); x.beginPath(); x.arc(M + ic / 2, y + fz * .62, ic / 2 - x.lineWidth / 2, 0, 6.283); x.stroke();
+      x.font = `700 ${fz * .82}px ${FU.sans}`; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("i", M + ic / 2, y + fz * .66); x.restore(); }   // ícono informativo
+    p.envolver(nota, AN - ic - 9, fn).forEach(l => { p.txt(l, M + ic + 9, y, fn, COL.deco); y += fz * 1.45; }); y += 30; }
   // rejilla pareja: fichas del mismo tamaño, 3 por fila (2 en celular). Cada ficha es una sola región (ley de región común):
   // la imagen y su información comparten el mismo fondo; dentro de la ficha los espacios son cortos y entre fichas más largos (proximidad)
-  const COLS = cel ? 2 : 3, G2 = 36, cw = (AN - (COLS - 1) * G2) / COLS, fh = cw * 1.22, f2 = fs * (cel ? .9 : 1), PI = 18 * f2;
+  const COLS = cel || html.classList.contains("tactil") || innerWidth < 1024 ? 2 : 3, G2 = 36, cw = (AN - (COLS - 1) * G2) / COLS, fh = cw * 1.22, f2 = fs * (cel ? .9 : 1), PI = 18 * f2;
   const capDe = font => { x.font = font; x.textBaseline = "alphabetic"; return x.measureText("H0").actualBoundingBoxAscent; };   // alto real de mayúsculas y cifras
   const escribe = (s, px, base, font, color, align = "left") => { x.font = font; const w = x.measureText(s).width; if (dib){ x.fillStyle = color; x.textAlign = align; x.textBaseline = "alphabetic"; x.fillText(s, px, base); } return w; };
   const tz0 = 32 * f2, fD = 14.5 * f2, lhD = fD * 1.42, bh = 50 * f2, altoInfo = 14 + tz0 + 10 + 3 * lhD + 16 + bh + PI, altoFicha = fh + altoInfo;
@@ -1667,10 +1693,9 @@ function caraIlus(x, dib, cel){
     obras.forEach(o => {
       const disp = !o.agotada, en = carrito.includes(o.id), im = IMG[o.id], xi = x0 + PI, wi = cw - 2 * PI;
       p.marcoGrano(x0, y, cw, altoFicha, COL.deco, 3);   // cada obra se agrupa con un borde gris granulado (sin fondo)
-      let lam = null;
-      if (im){ const iw = im.width, ih = im.height, k = Math.min(wi / iw, (fh - 2 * PI) / ih), w = iw * k, h = ih * k; p.img(im, x0 + (cw - w) / 2, y + PI + (fh - 2 * PI - h) / 2, w, h);
-        lam = {x:(cw - w) / 2 / cw, y:(PI + (fh - 2 * PI - h) / 2) / fh, w:w / cw, h:h / fh}; }
-      zonas.push({tipo:"ver", id:o.id, x:x0, y, w:cw, h:fh, lam, agot:!disp, f2, etq:t("ver_grande") + ": " + o.t[LANG]});
+      zonas.push({tipo:"ficha", id:o.id, x:x0, y, w:cw, h:altoFicha, etq:""});   // la ficha entera se ilumina en salmón al seleccionar su imagen o su botón
+      if (im){ const iw = im.width, ih = im.height, k = Math.min(wi / iw, (fh - 2 * PI) / ih), w = iw * k, h = ih * k; p.img(im, x0 + (cw - w) / 2, y + PI + (fh - 2 * PI - h) / 2, w, h); }
+      zonas.push({tipo:"ver", id:o.id, x:x0, y, w:cw, h:fh, etq:t("ver_grande") + ": " + o.t[LANG]});
       // disponible: sin etiqueta; agotada: banda gris carbón translúcida cruzada, sin etiqueta
       const est = (disp ? t("k_disp") : t("k_agot")).toUpperCase();
       if (!disp && dib){
@@ -1711,6 +1736,8 @@ function caraIlus(x, dib, cel){
     y += altoFicha + G2 + 6;
   }
   y += 30;
+  // carácter 2: la curita, gastada, al final de la caja a la izquierda
+  if (CURITA){ const w = cel ? 300 : 260; caracterSuelto(p, M + w * .55, y + w * .22, w, -12, CURITA); y += w * .5 + 30; }
   return {alto:y, zonas, marcas};
 }
 
@@ -1996,19 +2023,27 @@ const papelDOM = document.getElementById("papelCom");
 let ARRUGAS_URL = "";
 function imagenArrugas(){
   if (ARRUGAS_URL) return ARRUGAS_URL;
-  const N = 384, c = document.createElement("canvas"); c.width = c.height = N; const x = c.getContext("2d"), im = x.createImageData(N, N), H = new Float32Array(N * N);
+  const N = 640, c = document.createElement("canvas"); c.width = c.height = N; const x = c.getContext("2d"), im = x.createImageData(N, N), H = new Float32Array(N * N);
   const vn = (u, v, q, sd) => { const X = u * q, Y = v * q, i = Math.floor(X), j = Math.floor(Y), fx = X - i, fy = Y - j, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy), L = (a, b) => rH((i + a) % q, (j + b) % q, sd);
     return lerp(lerp(L(0, 0), L(1, 0), sx), lerp(L(0, 1), L(1, 1), sx), sy); };   // ruido que se repite sin costura
   const per = (u, v, f) => { let a = 0, s0 = 1; for (let o = 0; o < 4; o++){ a += (vn(u, v, f * (1 << o), o * 7.1) - .5) * s0; s0 *= .5; } return a; };
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) H[j * N + i] = per(i / N, j / N, 5);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){
     const dx = H[j * N + (i + 1) % N] - H[j * N + (i + N - 1) % N], dy = H[((j + 1) % N) * N + i] - H[((j + N - 1) % N) * N + i], l = Math.max(0, Math.min(1, .82 + (dx * .7 - dy * .7) * 6));
-    const f = (rH(i, j, 3) - .5) * .06, v = Math.max(0, Math.min(255, 255 * (.9 + .1 * l + f))), o = (j * N + i) * 4;
+    const v = Math.max(0, Math.min(255, 255 * (.9 + .1 * l))), o = (j * N + i) * 4;
     im.data[o] = v; im.data[o + 1] = v * .985; im.data[o + 2] = v * .955; im.data[o + 3] = Math.round(255 * (.5 - .5 * l + .08));
   }
   x.putImageData(im, 0, 0); ARRUGAS_URL = c.toDataURL("image/png"); return ARRUGAS_URL;
 }
 if (matchMedia("(pointer:coarse)").matches){ html.classList.add("tactil"); }
+/* el carácter gastado en tinta negra para la hoja de comisiones (abajo a la izquierda, cortado por el borde del papel) */
+let CAR_PAPEL = "";
+function carPapel(){
+  if (CAR_PAPEL || !CARACTER) return CAR_PAPEL;
+  const c = document.createElement("canvas"); c.width = CARACTER.width; c.height = CARACTER.height; const x = c.getContext("2d");
+  x.drawImage(CARACTER, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = "#1C1C1D"; x.fillRect(0, 0, c.width, c.height);
+  CAR_PAPEL = gastar(c, 1).toDataURL("image/png"); return CAR_PAPEL;
+}
 function armarPapelDOM(){
   const pc = document.getElementById("panelCom"); if (pc.parentElement) pc.remove();   // el formulario se guarda (con lo escrito) y vuelve dentro de la hoja
   const pasos = [1, 2, 3].map(n => { const [a, b] = t("k_c" + n).split("|"); return `<li><span><b>${a.trim()}</b>${(b || "").trim()}</span></li>`; }).join("");
@@ -2017,7 +2052,7 @@ function armarPapelDOM(){
     + `<span class="pf-banda"><span class="pf-num">N° ${String(i + 1).padStart(2, "0")}</span>${n === DESTACADA ? `<span class="pf-tag">${t("mas_pedido").toUpperCase()}</span>` : ""}<span class="pf-nom">${t("c" + n + "_n")}</span></span>`
     + `<span class="pf-cu">${t("c" + n + "_q")}${["_a", "_b"].map(k => t("c" + n + k)).filter(Boolean).map(l => `<span class="pf-l">${l}</span>`).join("")}</span>`
     + `<span class="pf-talon"><span class="pf-pr">${t("c" + n + "_p")}</span></span></button>`).join("");
-  papelDOM.innerHTML = `<div class="pf-hoja"><i class="pf-fib"></i><h2 class="pf-tit">${t("nav_com")}</h2><p class="pf-q">${t("k_como")}</p><ol class="pf-pasos">${pasos}</ol><div class="pf-fichas${TIPOS.length > 3 ? " mas" : TIPOS.length < 3 ? " menos" : ""}">${fichas}</div><div class="pf-form"></div></div>`;
+  papelDOM.innerHTML = `<div class="pf-hoja"><i class="pf-fib"></i><h2 class="pf-tit">${t("nav_com")}</h2><p class="pf-q">${t("k_como")}</p><ol class="pf-pasos">${pasos}</ol><div class="pf-fichas${TIPOS.length > 3 ? " mas" : TIPOS.length < 3 ? " menos" : ""}">${fichas}</div><div class="pf-form"></div>${carPapel() ? `<img class="pf-car" alt="" aria-hidden="true" src="${carPapel()}">` : ""}</div>`;
   papelDOM.querySelector(".pf-form").appendChild(pc);
   if (html.classList.contains("tactil")) papelDOM.querySelector(".pf-hoja").style.setProperty("--arrugas", `url(${imagenArrugas()})`);
 }
@@ -2234,18 +2269,6 @@ function construir(){
 /* ---------- Zonas tocables sobre lo impreso (botones reales, alineados con la caja) ---------- */
 const capa = document.getElementById("zonas");
 const FORM = {nombre:"", correo:"", encuadre:"", specs:"", formato:"dig"};   // encuadre: solo si se eligió una tarjeta   // lo escrito se conserva al reimprimir la caja
-/* la obra seleccionada (mouse encima o foco) se agranda un poco con brillo salmón: la zona lleva una copia de la lámina impresa, igual que en la caja */
-function laminaZona(b, z){
-  const im = IMG[z.id]; if (!im) return; b.classList.add("ver");
-  const s = 2, W = Math.round(z.w * s), H = Math.round(z.h * s), c = document.createElement("canvas"); c.width = W; c.height = H; c.setAttribute("aria-hidden", "true");
-  const x = c.getContext("2d"), L = z.lam; x.drawImage(im, L.x * W, L.y * H, L.w * W, L.h * H);
-  if (z.agot){ const f2 = z.f2 * s, est = t("k_agot").toUpperCase(), bH = 56 * f2;
-    x.save(); x.beginPath(); x.rect(0, 0, W, H); x.clip(); x.translate(W / 2, H / 2); x.rotate(rad(-14));
-    x.fillStyle = "rgba(83,86,90,.86)"; x.fillRect(-W, -bH / 2, W * 2, bH);
-    x.font = `900 ${30 * f2}px ${FU.cond}`; x.fillStyle = "#E2E0DB"; x.textAlign = "center"; x.textBaseline = "middle"; if ("letterSpacing" in x) x.letterSpacing = 3 * f2 + "px";
-    x.fillText([est, est, est, est].join("  ·  "), 0, 2 * f2); x.restore(); }
-  b.appendChild(c);
-}
 function armarZonas(){
   capa.innerHTML = "";
   G.zonas.forEach((z, i) => {
@@ -2256,8 +2279,12 @@ function armarZonas(){
         b.value = FORM[z.campo] || ""; b.addEventListener("input", () => { FORM[z.campo] = b.value; b.classList.remove("falta"); }); }
       b.className = "zona campo";
     } else { b = document.createElement("button"); b.type = "button"; b.className = "zona" + (z.tipo === "opcion" ? " opcion" : ""); if (z.tipo === "opcion") b.setAttribute("aria-pressed", String(FORM.formato === z.valor)); }
-    if (z.tipo === "ver" && z.lam) laminaZona(b, z);
-    b.hidden = true; b.setAttribute("aria-label", z.etq); b.dataset.i = i; capa.appendChild(b); z.el = b;
+    if (z.tipo === "ficha"){ b = document.createElement("div"); b.className = "zona ficha"; b.setAttribute("aria-hidden", "true"); }
+    else if (z.id && (z.tipo === "ver" || z.tipo === "comprar")){   // al pasar el mouse o con el foco, se ilumina la ficha entera
+      b.classList.add("en-ficha"); const on = v => () => { const f = G.zonas.find(q => q.tipo === "ficha" && q.id === z.id); if (f && f.el) f.el.classList.toggle("on", v); };
+      b.addEventListener("pointerenter", on(true)); b.addEventListener("pointerleave", on(false)); b.addEventListener("focus", on(true)); b.addEventListener("blur", on(false)); }
+    if (z.tipo !== "ficha") b.setAttribute("aria-label", z.etq);
+    b.hidden = true; b.dataset.i = i; capa.appendChild(b); z.el = b;
   });
 }
 /* la solicitud llega directo al correo de Agrio con FormSubmit (la primera vez Agrio confirma un enlace que le llega) */
@@ -2509,7 +2536,7 @@ function resolver(){
     COM.pE = fin - 4; COM.pS = Math.max(COM.qS + vh * .5, fin - vh * .45);
     S.fin = S.com + fin; S.form = S.titulo = S.fin;
   } else {
-    COM.pS = COM.qS + vh * .3; COM.pE = Math.max(COM.pS + vh * .75, aScroll(yTit, vh * .15));   // r50: se abre apenas cae, despacio   // el papel se despliega mientras sube a la vista
+    COM.pS = COM.qS + vh * .2; COM.pE = Math.max(COM.pS + vh * .5, aScroll(yTit, vh * .45));   // la bola cae más rápido (20 % de pantalla) y se abre apenas toca su lugar: sin espacio vacío   // el papel se despliega mientras sube a la vista
     S.titulo = S.com + aScroll(yTit, 86);
     S.fin = Math.max(S.com + COM.pE + 10, S.com + aScroll(G.yForm - G.formH * uR, vh - 28));
     S.form = Math.min(S.fin, S.com + aScroll(G.yForm, vh * .1));
@@ -2625,7 +2652,7 @@ function animarCom(s){
   const yB0 = -G.Hb + 160, P = G.papel;
   if (P && !COM.papel) COM.papelC = suave3(pinza((p - COM.pS) / Math.max(1, COM.pE - COM.pS)));
   if (COM.papel && P){
-    const pp = COM.papel, kA = pinza((p - COM.qS) / (VP.h * .34)), c = kA < 1 ? 0 : suave3(pinza((p - COM.pS) / Math.max(1, COM.pE - COM.pS)));
+    const pp = COM.papel, kA = pinza((p - COM.qS) / (VP.h * .2)), c = kA < 1 ? 0 : suave3(pinza((p - COM.pS) / Math.max(1, COM.pE - COM.pS)));
     COM.papelC = c; pp.g.visible = abierta && kA > 0 && c < .88;
     if (pp.g.visible){
       // la forma y el lugar terminan al 85 %: el contenido (papel de la página) aparece del 80 al 88 %, con el papel ya liso y quieto; en el celular la sección queda en ~91 %
