@@ -7,6 +7,7 @@
 <link rel="icon" href="data:,">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@600;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="../nube.js"></script>
+<script src="../qr.js" defer></script>
 <style>
 /* ---------- colores de la marca: día (claro → salmón) y noche (gris oscuro → salmón) ---------- */
 :root{--ink:#1C1C1D;--sub:#4A4946;--linea:rgba(28,28,29,.13);--base:#F2F0EB;--salmon:#E68AA1;--rosa:#C6647E;--rosa2:#E68AA1;
@@ -332,6 +333,18 @@ button.tarjetaP .arr>span{flex:none}
 .editor .botones{display:flex;gap:12px;padding:14px 22px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--linea)}
 .editor .botones .boton{flex:1 1 0;min-height:48px}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dos[hidden]{display:none}
+.bento.ajustes #pF .sepA{margin:6px 0 12px}
+.cobroP{margin:0 0 16px;padding:14px;border:1px solid var(--linea,rgba(128,128,128,.25));border-radius:16px}
+.cobroP .cbT{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cobroP .cbQ{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.cobroP .cbQ>i{flex:none;width:112px;border-radius:10px;overflow:hidden}
+.cobroP .cbQ svg{display:block;width:100%;height:auto}
+.cobroP .cbQ span{display:block;font-size:13px;color:var(--sub)}
+.cobroP .cbQ strong{display:block;margin:2px 0;font-size:24px;line-height:1.1}
+.cobroP .cbB{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.cobroP .peq{margin:0}
+.cobroP.viejo .cbQ,.cobroP.viejo .cbB{opacity:.35;pointer-events:none}
 .foto{display:grid;grid-template-columns:140px 1fr;gap:14px;margin-bottom:14px}
 .foto .img{position:relative;height:176px;border-radius:14px;background:var(--celda) center/contain no-repeat}
 .foto .lado{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:12.5px;color:var(--sub)}
@@ -565,42 +578,46 @@ const txt = (o, k) => (EN && o[k + "_en"]) || o[k + "_es"] || "";
 const ESTADOS = [["espera", tr("En espera", "On hold")], ["proceso", tr("En proceso", "In progress")], ["finalizado", tr("Finalizado", "Completed")]];
 const est = e => ESTADOS.find(x => x[0] === e) || ESTADOS[0];
 const etq = e => `<span class="etq ${est(e)[0]}">${est(e)[1]}</span>`;
-const FORMATOS = {dig:"Digital", imp:tr("Impreso", "Printed"), enm:tr("Enmarcado", "Framed")};
+const TAMANOS = {A4:"A4 · 21 × 29,7 cm", A3:"A3 · 29,7 × 42 cm"};
+const ABIERTO = {n:4, nombre_es:"Proyecto abierto", nombre_en:"Open project", descripcion_es:"Para una idea que no cabe en las otras tres. Acuerdo el precio contigo, según tu presupuesto.", descripcion_en:"For an idea that doesn't fit the other three. I agree the price with you, around your budget.", punto1_es:"Alcance definido contigo", punto1_en:"Scope defined with you", punto2_es:"Presupuesto superior al de Mundo agrio", punto2_en:"Budget above Sour world", precio:0, a_convenir:true, destacado:false};
+const PRECIO_MIN = 50000;   // ninguna ilustración se vende por menos
+const FORMATOS = {dig:"Digital", imp:tr("Impreso", "Printed")};
 
 /* ---------- datos: base real (Supabase) o demostración (este navegador) ---------- */
-const TABLAS = {obras:"id", comision_tipos:"n", clientes:"id", pedidos:"id", pedido_eventos:"id", ajustes:"id"};
+const TABLAS = {obras:"id", comision_tipos:"n", clientes:"id", pedidos:"id", pedido_eventos:"id", ajustes:"id", cobro:"id"};
 let sb = null;
 const LS = "agrio-panel-demo";
 function semilla(){
   const ahora = Date.now(), dia = 864e5, c1 = uid(), c2 = uid(), c3 = uid(), c4 = uid(), f = n => new Date(ahora + n * dia).toISOString(), p1 = uid(), p2 = uid(), p3 = uid(), p4 = uid();
   const o = (id, orden, nes, nen, des, den, precio, agotada) => ({id, orden, nombre_es:nes, nombre_en:nen, descripcion_es:des, descripcion_en:den, precio, agotada:!!agotada, imagen_url:null, visible:true});
   return {
-    obras:[o("tigre", 1, "Tigre", "Tiger", "Un tigre morado con alas de insecto. Es la única obra a color.", "A purple tiger with insect wings. It's the only piece in color.", 400000),
-      o("oni", 2, "Máscara oni", "Oni mask", "Un oni entre máscaras, cuentas y tinta roja.", "An oni among masks, beads and red ink.", 420000),
-      o("humo", 3, "Humo blanco", "White smoke", "Una mujer de pelo blanco fuma frente a la boca de la bestia.", "A white-haired woman smokes in front of the beast's mouth.", 380000, true),
-      o("katana", 4, "Katana", "Katana", "Un pequeño guerrero de capa negra, con su katana y las medias caídas.", "A small warrior in a black cape, with his katana and slouchy socks.", 350000),
-      o("espinas", 5, "Espinas", "Thorns", "Entre espinas y flores, con curitas y lágrimas.", "Among thorns and flowers, with band-aids and tears.", 450000)],
+    obras:[o("tigre", 1, "Tigre", "Tiger", "Un tigre morado con alas de insecto. Es la única obra a color.", "A purple tiger with insect wings. It's the only piece in color.", 50000),
+      o("oni", 2, "Máscara oni", "Oni mask", "Un oni entre máscaras, cuentas y tinta roja.", "An oni among masks, beads and red ink.", 50000),
+      o("humo", 3, "Humo blanco", "White smoke", "Una mujer de pelo blanco fuma frente a la boca de la bestia.", "A white-haired woman smokes in front of the beast's mouth.", 50000, true),
+      o("katana", 4, "Katana", "Katana", "Un pequeño guerrero de capa negra, con su katana y las medias caídas.", "A small warrior in a black cape, with his katana and slouchy socks.", 50000),
+      o("espinas", 5, "Espinas", "Thorns", "Entre espinas y flores, con curitas y lágrimas.", "Among thorns and flowers, with band-aids and tears.", 50000)],
     comision_tipos:[
-      {n:1, nombre_es:"Primer plano", nombre_en:"Close-up", descripcion_es:"Retrato de cabeza y hombros con fondo sencillo. Ideal para un avatar, un regalo o tu propio monstruo.", descripcion_en:"Head and shoulders portrait with a simple background. Great for an avatar, a gift or your own monster.", punto1_es:"Una persona o personaje", punto1_en:"One person or character", punto2_es:"Fondo plano o con textura", punto2_en:"Plain or textured background", precio:250000, destacado:false},
-      {n:2, nombre_es:"Cuerpo entero", nombre_en:"Full body", descripcion_es:"Un personaje completo, de pies a cabeza, con fondo sencillo. La forma más agria de verte dibujado.", descripcion_en:"A complete character, head to toe, with a simple background. The sourest way to get drawn.", punto1_es:"Personaje completo con su pose", punto1_en:"Full character with a pose", punto2_es:"Fondo sencillo y detalles de tu historia", punto2_en:"Simple background and details of your story", precio:420000, destacado:true},
-      {n:3, nombre_es:"Mundo agrio", nombre_en:"Sour world", descripcion_es:"Uno o varios personajes dentro de un escenario completo. Una escena con todo su universo.", descripcion_en:"One or more characters inside a full scene. A picture with its whole universe.", punto1_es:"Varios personajes", punto1_en:"Several characters", punto2_es:"Escenario con ambiente y detalle", punto2_en:"Detailed setting and mood", precio:750000, destacado:false}],
+      {n:1, nombre_es:"Primer plano", nombre_en:"Close-up", descripcion_es:"Retrato de cabeza y hombros con fondo sencillo. Ideal para un avatar, un regalo o tu propio monstruo.", descripcion_en:"Head and shoulders portrait with a simple background. Great for an avatar, a gift or your own monster.", punto1_es:"Una persona o personaje", punto1_en:"One person or character", punto2_es:"Fondo plano o con textura", punto2_en:"Plain or textured background", precio:200000, precio_max:350000, dias:7, destacado:false},
+      {n:2, nombre_es:"Cuerpo entero", nombre_en:"Full body", descripcion_es:"Un personaje completo, de pies a cabeza, con fondo sencillo. La forma más agria de verte dibujado.", descripcion_en:"A complete character, head to toe, with a simple background. The sourest way to get drawn.", punto1_es:"Personaje completo con su pose", punto1_en:"Full character with a pose", punto2_es:"Fondo sencillo y detalles de tu historia", punto2_en:"Simple background and details of your story", precio:400000, precio_max:500000, dias:14, destacado:true},
+      {n:3, nombre_es:"Mundo agrio", nombre_en:"Sour world", descripcion_es:"Uno o varios personajes dentro de un escenario completo. Una escena con todo su universo.", descripcion_en:"One or more characters inside a full scene. A picture with its whole universe.", punto1_es:"Varios personajes", punto1_en:"Several characters", punto2_es:"Escenario con ambiente y detalle", punto2_en:"Detailed setting and mood", precio:500000, dias:14, dias_minimo:true, destacado:false},
+      {...ABIERTO}],
     clientes:[{id:c1, nombre:"Cliente de ejemplo 1", correo:"cliente1@ejemplo.com", whatsapp:"", ciudad:"Bogotá", notas:"Dato de ejemplo del modo demostración.", creado:new Date(ahora - 20 * dia).toISOString()},
       {id:c2, nombre:"Cliente de ejemplo 2", correo:"cliente2@ejemplo.com", whatsapp:"", ciudad:"Medellín", notas:"", creado:new Date(ahora - 9 * dia).toISOString()},
       {id:c3, nombre:"Cliente de ejemplo 3", correo:"cliente3@ejemplo.com", whatsapp:"", ciudad:"Cali", notas:"", creado:new Date(ahora - 2 * dia).toISOString()},
       {id:c4, nombre:"Cliente de ejemplo 4", correo:"cliente4@ejemplo.com", whatsapp:"", ciudad:"Pereira", notas:"", creado:new Date(ahora - 45 * dia).toISOString()}],
-    pedidos:[{id:p1, numero:1, tipo:"comision", estado:"proceso", cliente_id:c1, comision_n:2, formato:"dig", especificaciones:"Ejemplo: personaje con capa y su gato.", monto:420000, pago:"pagado", pagado_en:new Date(ahora - 10 * dia).toISOString(), fecha_entrega:new Date(ahora + 6 * dia).toISOString().slice(0, 10), notas:"", creado:new Date(ahora - 18 * dia).toISOString()},
-      {id:p2, numero:2, tipo:"compra", estado:"proceso", cliente_id:c2, obra_id:"katana", formato:"imp", monto:350000, pago:"pagado", pagado_en:new Date(ahora - 8 * dia).toISOString(), fecha_entrega:new Date(ahora + 3 * dia).toISOString().slice(0, 10), notas:"", creado:new Date(ahora - 8 * dia).toISOString()},
-      {id:p3, numero:3, tipo:"comision", estado:"espera", cliente_id:c3, comision_n:1, formato:"dig", especificaciones:"Ejemplo: retrato para avatar.", monto:250000, pago:"proceso", notas:"Llegó desde la web (es)", creado:new Date(ahora - 2 * dia).toISOString()},
-      {id:p4, numero:4, tipo:"compra", estado:"finalizado", cliente_id:c1, obra_id:"tigre", formato:"enm", monto:400000, pago:"pagado", pagado_en:new Date(ahora - 30 * dia).toISOString(), notas:"", creado:new Date(ahora - 30 * dia).toISOString()},
-      {id:uid(), numero:5, tipo:"compra", estado:"finalizado", cliente_id:c2, obra_id:"katana", formato:"imp", monto:350000, pago:"pagado", pagado_en:f(-22), notas:"", creado:f(-22)},
-      {id:uid(), numero:6, tipo:"compra", estado:"finalizado", cliente_id:c4, obra_id:"espinas", formato:"enm", monto:450000, pago:"pagado", pagado_en:f(-14), notas:"", creado:f(-14)},
-      {id:uid(), numero:7, tipo:"comision", estado:"proceso", cliente_id:c4, comision_n:3, formato:"imp", especificaciones:"Ejemplo: dos personajes en un mercado nocturno.", monto:750000, pago:"pagado", pagado_en:f(-25), fecha_entrega:f(-2).slice(0, 10), notas:"", creado:f(-27)},
-      {id:uid(), numero:8, tipo:"compra", estado:"finalizado", cliente_id:c1, obra_id:"katana", formato:"dig", monto:350000, pago:"pagado", pagado_en:f(-6), notas:"", creado:f(-6)},
-      {id:uid(), numero:9, tipo:"comision", estado:"finalizado", cliente_id:c2, comision_n:1, formato:"dig", especificaciones:"Ejemplo: retrato con máscara.", monto:250000, pago:"pagado", pagado_en:f(-30), notas:"", creado:f(-33)},
-      {id:uid(), numero:10, tipo:"compra", estado:"espera", cliente_id:c3, obra_id:"oni", formato:"imp", monto:420000, pago:"proceso", notas:"", creado:f(0)},
-      {id:uid(), numero:11, tipo:"compra", estado:"finalizado", cliente_id:c4, obra_id:"espinas", formato:"dig", monto:450000, pago:"pagado", pagado_en:f(-40), notas:"", creado:f(-40)}],
+    pedidos:[{id:p1, numero:1, tipo:"comision", estado:"proceso", cliente_id:c1, comision_n:2, formato:"imp", tamano:"A4", especificaciones:"Ejemplo: personaje con capa y su gato.", monto:420000, pago:"pagado", pagado_en:new Date(ahora - 10 * dia).toISOString(), fecha_entrega:new Date(ahora + 6 * dia).toISOString().slice(0, 10), notas:"", creado:new Date(ahora - 18 * dia).toISOString()},
+      {id:p2, numero:2, tipo:"compra", estado:"proceso", cliente_id:c2, obra_id:"katana", formato:"imp", tamano:"A4", monto:60000, pago:"pagado", pagado_en:new Date(ahora - 8 * dia).toISOString(), fecha_entrega:new Date(ahora + 3 * dia).toISOString().slice(0, 10), notas:"", creado:new Date(ahora - 8 * dia).toISOString()},
+      {id:p3, numero:3, tipo:"comision", estado:"espera", cliente_id:c3, comision_n:1, formato:"imp", tamano:"A4", especificaciones:"Ejemplo: retrato para avatar.", monto:250000, pago:"proceso", notas:"Llegó desde la web (es)", creado:new Date(ahora - 2 * dia).toISOString()},
+      {id:p4, numero:4, tipo:"compra", estado:"finalizado", cliente_id:c1, obra_id:"tigre", formato:"imp", tamano:"A4", monto:60000, pago:"pagado", pagado_en:new Date(ahora - 30 * dia).toISOString(), notas:"", creado:new Date(ahora - 30 * dia).toISOString()},
+      {id:uid(), numero:5, tipo:"compra", estado:"finalizado", cliente_id:c2, obra_id:"katana", formato:"imp", tamano:"A4", monto:60000, pago:"pagado", pagado_en:f(-22), notas:"", creado:f(-22)},
+      {id:uid(), numero:6, tipo:"compra", estado:"finalizado", cliente_id:c4, obra_id:"espinas", formato:"imp", tamano:"A4", monto:60000, pago:"pagado", pagado_en:f(-14), notas:"", creado:f(-14)},
+      {id:uid(), numero:7, tipo:"comision", estado:"proceso", cliente_id:c4, comision_n:3, formato:"imp", tamano:"A4", especificaciones:"Ejemplo: dos personajes en un mercado nocturno.", monto:750000, pago:"pagado", pagado_en:f(-25), fecha_entrega:f(-2).slice(0, 10), notas:"", creado:f(-27)},
+      {id:uid(), numero:8, tipo:"compra", estado:"finalizado", cliente_id:c1, obra_id:"katana", formato:"dig", tamano:"A4", monto:50000, pago:"pagado", pagado_en:f(-6), notas:"", creado:f(-6)},
+      {id:uid(), numero:9, tipo:"comision", estado:"finalizado", cliente_id:c2, comision_n:1, formato:"imp", tamano:"A4", especificaciones:"Ejemplo: retrato con máscara.", monto:250000, pago:"pagado", pagado_en:f(-30), notas:"", creado:f(-33)},
+      {id:uid(), numero:10, tipo:"compra", estado:"espera", cliente_id:c3, obra_id:"oni", formato:"imp", tamano:"A4", monto:null, pago:"proceso", envio:"Calle de ejemplo 12, Bogotá", notas:"Pedido desde la web (es). Precio desde que vio: $60.000", creado:f(0)},
+      {id:uid(), numero:11, tipo:"compra", estado:"finalizado", cliente_id:c4, obra_id:"espinas", formato:"dig", tamano:"A4", monto:50000, pago:"pagado", pagado_en:f(-40), notas:"", creado:f(-40)}],
     pedido_eventos:[{id:uid(), pedido_id:p1, estado:"espera", nota:"Solicitud recibida desde la web", creado:new Date(ahora - 18 * dia).toISOString()}, {id:uid(), pedido_id:p1, estado:"proceso", nota:"", creado:new Date(ahora - 10 * dia).toISOString()}],
-    v:4
+    v:7
   };
 }
 const VIEJOS = {nueva:"espera", cotizada:"espera", pendiente:"espera", cancelada:"espera", anticipo:"proceso", boceto:"proceso", pagada:"proceso", enviada:"proceso", entregada:"finalizado"};
@@ -612,10 +629,15 @@ function migrar(d){   // datos de una demostración anterior
     d.clientes.forEach(x => { delete x.instagram; delete x.direccion; });
     if (d.clientes.length === 3 && d.pedidos.length === 4 && d.clientes.every(x => /^Cliente de ejemplo \d$/.test(x.nombre))){ const s = semilla(), id = {}; s.clientes.forEach(x => { const v = d.clientes.find(y => y.nombre === x.nombre); id[x.id] = v ? v.id : x.id; if (!v) d.clientes.push(x); }); s.pedidos.filter(p => p.numero > 4).forEach(p => d.pedidos.push({...p, cliente_id:id[p.cliente_id]})); }
   }
-  d.v = 4;
+  if ((d.v || 0) < 5){   // tamaños, rangos y plazos de las comisiones, y la cuarta opción
+    const nuevo = {1:{precio:200000, precio_max:350000, dias:7}, 2:{precio:400000, precio_max:500000, dias:14}, 3:{precio:500000, dias:14, dias_minimo:true}};
+    d.comision_tipos.forEach(x => Object.assign(x, nuevo[x.n])); if (!d.comision_tipos.some(x => x.a_convenir)) d.comision_tipos.push({...ABIERTO, n:d.comision_tipos.reduce((m, x) => Math.max(m, x.n), 0) + 1});
+  }
+  if ((d.v || 0) < 7){ d.obras.forEach(o => { o.precio = 50000; delete o.a_color; }); d.comision_tipos.forEach(x => { if (x.a_convenir) Object.assign(x, {descripcion_es:ABIERTO.descripcion_es, descripcion_en:ABIERTO.descripcion_en}); }); }   // precio digital único
+  d.v = 7;
 }
 const demo = {
-  leer(){ try { const d = JSON.parse(localStorage.getItem(LS)); if (d && d.obras){ if (d.v !== 4){ migrar(d); this.escribir(d); } return d; } } catch(e){} const d = semilla(); this.escribir(d); return d; },
+  leer(){ try { const d = JSON.parse(localStorage.getItem(LS)); if (d && d.obras){ if (d.v !== 7){ migrar(d); this.escribir(d); } return d; } } catch(e){} const d = semilla(); this.escribir(d); return d; },
   escribir(d){ try { localStorage.setItem(LS, JSON.stringify(d)); } catch(e){ throw new Error(tr("No hay espacio en este navegador: usa imágenes más livianas.", "There is no space left in this browser: use lighter images.")); } }
 };
 const db = {
@@ -676,6 +698,7 @@ document.querySelectorAll("[data-salir]").forEach(b => b.onclick = async () => {
 /* ---------- navegación ---------- */
 const I = {
   home:'<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5.5h4V20"/>',
+  qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.500v2.500M20 14v2M14 20h2M19 19v1h1"/>',
   pedidos:'<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 17.5h3"/>',
   clientes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.8a3.4 3.4 0 0 1 0 6.4M18 14.8c1.9.7 3 2.5 3.5 5.2"/>',
   obras:'<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 16l5-5 4 4 2-2 5 5"/><circle cx="15" cy="8.5" r="1.5"/>',
@@ -754,7 +777,7 @@ function atencion(p){
   if (curso && d != null && d <= 3) return {peso:900 - d, alta:d <= 1, txt:d === 0 ? tr("Entrega hoy", "Due today") : d === 1 ? tr("Entrega mañana", "Due tomorrow") : tr(`Entrega en ${d} días`, `Due in ${d} days`)};
   if (!curso) return p.pagado ? null : {peso:700, alta:true, txt:tr("Finalizado con saldo pendiente", "Completed, balance due")};
   if (p.estado === "espera") return {peso:500 + edad, alta:edad >= 3, txt:edad ? tr(`En espera ${hace(edad)}`, `On hold, ${hace(edad)}`) : tr("Llegó hoy", "Arrived today")};
-  if (!p.pagado) return {peso:600, alta:false, txt:p.pago === "anticipo" ? tr("Saldo al entregar", "Balance on delivery") : tr("Esperando el pago", "Awaiting payment")};
+  if (!p.pagado) return {peso:600, alta:false, txt:p.pago === "anticipo" ? tr("Saldo al enviarse", "Balance when shipped") : tr("Esperando el pago", "Awaiting payment")};
   if (d == null) return {peso:400, alta:false, txt:tr("Sin fecha de entrega", "No delivery date")};
   return d <= 7 ? {peso:300 - d, alta:false, txt:tr(`Entrega en ${d} días`, `Due in ${d} days`)} : null;
 }
@@ -819,7 +842,6 @@ let CACHE_O = [];
 const entregaTxt = p => p.fecha_entrega ? tr("Entrega ", "Due ") + diaMes(dia(p.fecha_entrega)) : p.estado === "finalizado" ? "" : tr("Sin fecha de entrega", "No delivery date");
 // un pedido solo se hace efectivo con al menos el anticipo pagado: no existe "sin pagar"
 const PAGOS = [["proceso", tr("Esperando el pago", "Awaiting payment"), "reloj"], ["anticipo", tr("Anticipo pagado", "Deposit paid"), "pago"], ["pagado", tr("Pagado", "Paid"), "check"]];
-const LICENCIAS = {personal:tr("Uso personal", "Personal use"), comercial:tr("Uso comercial", "Commercial use")};
 const pagoDe = p => PAGOS.find(x => x[0] === p.pago) || PAGOS[0];
 const pagoTxt = p => { const [k, n, i] = pagoDe(p); return `<span class="pago ${k}">${ico(i)}${n}</span>`; };
 
@@ -887,25 +909,50 @@ const arrastre = (() => {
   }
   return {activar, recien:() => performance.now() - fin < 350};
 })();
+/* el cobro de un pedido: cuánto se paga ahora (anticipo, saldo o total), su código QR y el enlace, para enviarlos por correo */
+function deuda(p, pct){
+  const m = +p.monto || 0, mitad = p.tipo === "comision" || p.formato === "imp"; if (p.pago === "pagado" || !m) return {debe:0, parte:""};
+  if (p.pago === "anticipo") return {debe:Math.max(0, m - (p.abonado ?? Math.round(m * pct / 100))), parte:"saldo"};
+  return mitad ? {debe:Math.round(m * pct / 100), parte:"anticipo"} : {debe:m, parte:"total"};
+}
+function pintarCobro(c, p, cl, pct, aj, iM){
+  const {debe, parte} = deuda(p, pct); if (p.pago === "pagado" || p.pago === "anticipo" && !debe) return;
+  const cab = `<div class="cbT">${ico("qr")}<b>${tr("Cobro", "Payment request")}</b></div>`;
+  if (!debe){ c.innerHTML = `<section class="cobroP">${cab}<p class="peq">${tr("Escribe el valor total acordado y guarda: aquí sale el código QR para enviárselo al cliente.", "Enter the agreed total and save: the QR code to send the customer appears here.")}</p></section>`; return; }
+  const url = `${location.origin}${location.pathname.replace(/admin\/(index\.html)?$/, "")}?pagar=${p.id}`, PARTE = {anticipo:tr(`Anticipo (${pct} %)`, `Deposit (${pct}%)`), saldo:tr("Saldo al enviarse", "Balance when shipped"), total:tr("Total", "Total")};
+  const en = /\(en\)/.test(p.notas || ""), nom = (cl && cl.nombre || "").split(" ")[0], tot = pesos(p.monto), v = pesos(debe), dig = p.formato === "dig" && p.tipo === "compra";
+  const asunto = en ? `Payment for your Agrio Art order #${p.numero}` : `Pago de tu pedido Agrio Art #${p.numero}`;
+  const cuerpo = en ? `Hi${nom ? " " + nom : ""}:\n\nThe total for your order #${p.numero} is ${tot} COP.\n${parte === "anticipo" ? `To start, you pay the ${pct}% deposit: ${v} COP. The rest is paid when it ships.` : parte === "saldo" ? `The remaining balance is ${v} COP; once it's paid, I ship your piece.` : "Once it's paid, I send you the file by email."}\n\nPay here:\n${url}\n\nAgrio`
+    : `Hola${nom ? " " + nom : ""}:\n\nEl valor total de tu pedido #${p.numero} es ${tot} COP.\n${parte === "anticipo" ? `Para empezar se paga el anticipo del ${pct} %: ${v} COP. El resto se paga al enviarse.` : parte === "saldo" ? `Queda el saldo de ${v} COP; al recibirlo te envío tu obra.` : "Al recibir el pago te envío el archivo por correo."}\n\nPaga aquí:\n${url}\n\nAgrio`;
+  const listo = aj.cobro_listo || aj.wompi_llave, tactil = matchMedia("(pointer:coarse)").matches && !!navigator.canShare;
+  c.innerHTML = `<section class="cobroP">${cab}<div class="cbQ"><i>${window.agrioQR ? agrioQR(url) : ""}</i><div><span>${PARTE[parte]}</span><strong>${v}</strong>${dig ? "" : `<small class="peq">${tr("De un total de", "Of a total of")} ${tot}</small>`}</div></div>
+    <div class="cbB">${cl && cl.correo ? `<a class="boton verde" href="mailto:${esc(cl.correo)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}">${ico("correo")}${tr("Enviar por correo", "Send by email")}</a>` : ""}<button class="boton" type="button" data-qr>${ico(tactil ? "sale" : "bajar")}${tactil ? tr("Compartir QR", "Share QR") : tr("Descargar QR", "Download QR")}</button><button class="boton" type="button" data-copia>${tr("Copiar enlace", "Copy link")}</button></div>
+    <p class="peq" data-nota>${listo ? tr("El QR abre la página de pago de este pedido.", "The QR opens this order's payment page.") : tr("Falta tu llave Bre-B en Ajustes: sin ella, el cliente no ve a dónde pagar.", "Your Bre-B key is missing in Settings: without it, the customer can't see where to pay.")}</p></section>`;
+  c.querySelector("[data-copia]").onclick = () => copiar(url, tr("Enlace de pago copiado", "Payment link copied"));
+  c.querySelector("[data-qr]").onclick = async () => { const png = agrioQR.png(url), nombre = `agrio-pedido-${p.numero}.png`;
+    if (tactil) try { const f = new File([await (await fetch(png)).blob()], nombre, {type:"image/png"}); if (navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:asunto, text:cuerpo}); return; } } catch(e){ if (e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = png; a.download = nombre; a.click(); };
+  iM.addEventListener("input", () => { const igual = +String(iM.value).replace(/\D/g, "") === +p.monto; c.querySelector(".cobroP").classList.toggle("viejo", !igual); if (!igual) c.querySelector("[data-nota]").textContent = tr("Guarda el pedido para cobrar el valor nuevo.", "Save the order to charge the new amount."); });
+}
 async function editarPedido(id, clientePre){
   const [P, C, O, T, E] = await Promise.all([db.lista("pedidos"), db.lista("clientes"), db.lista("obras"), db.lista("comision_tipos"), db.lista("pedido_eventos")]);
   CACHE_O = O; T.forEach(t => { tipoCom[t.n] = txt(t, "nombre"); });
-  const p = {...(P.find(x => x.id === id) || {tipo:"comision", estado:"espera", formato:"dig", pago:"proceso"})}; if (clientePre) p.cliente_id = clientePre;
-  const cl = C.find(x => x.id === p.cliente_id);
+  const p = {...(P.find(x => x.id === id) || {tipo:"comision", estado:"espera", formato:"imp", tamano:"A4", pago:"proceso"})}; if (clientePre) p.cliente_id = clientePre;
+  const cl = C.find(x => x.id === p.cliente_id), aj = await leerAjustes(), pct = aj.anticipo ?? 50;
   const ev = E.filter(e => e.pedido_id === id).sort((a, b) => (b.creado || "").localeCompare(a.creado || ""));
   const opc = (arr, v) => arr.map(([k, n]) => `<option value="${esc(k)}" ${String(k) === String(v ?? "") ? "selected" : ""}>${esc(n)}</option>`).join("");
   const wa = cl && cl.whatsapp ? cl.whatsapp.replace(/\D/g, "") : "";
   abrirEditor(`<div class="top"><h2 id="edT">${id ? tr("Pedido #", "Order #") + (p.numero || "") : tr("Nuevo pedido", "New order")}</h2><button class="boton x" type="button" aria-label="${tr("Cerrar", "Close")}">${ico("x")}</button></div>
     <div class="cuerpo">
-      ${cl ? `<div class="contacto">${wa ? `<a class="boton chico" href="https://wa.me/${wa}" target="_blank" rel="noopener">${ico("wa")}WhatsApp</a>` : ""}${cl.correo ? `<a class="boton chico" href="mailto:${esc(cl.correo)}?subject=${encodeURIComponent(tr("Tu pedido Agrio Art #", "Your Agrio Art order #") + (p.numero || ""))}">${ico("correo")}${tr("Correo", "Email")}</a>` : ""}<a class="boton chico" href="#clientes" data-vercli="${cl.id}">${ico("persona")}${tr("Ver cliente", "View customer")}</a></div>` : ""}
+      ${cl ? `<div class="contacto">${wa ? `<a class="boton chico" href="https://wa.me/${wa}" target="_blank" rel="noopener">${ico("wa")}WhatsApp</a>` : ""}${cl.correo ? `<a class="boton chico" href="mailto:${esc(cl.correo)}?subject=${encodeURIComponent(tr("Tu pedido Agrio Art #", "Your Agrio Art order #") + (p.numero || ""))}">${ico("correo")}${tr("Correo", "Email")}</a>` : ""}<a class="boton chico" href="#clientes" data-vercli="${cl.id}">${ico("persona")}${tr("Ver cliente", "View customer")}</a></div>` : ""}${id ? `<div id="cobro"></div>` : ""}
       <label class="campo"><span>${tr("Fecha de entrega", "Delivery date")}</span><input class="entrada" type="date" name="fecha_entrega" value="${esc(p.fecha_entrega || "")}"><small class="peq">${tr("La que acordaron por correo. Puedes dejarla vacía.", "The one agreed by email. You can leave it empty.")}</small></label>
       <div class="dos"><label class="campo"><span>${tr("Tipo", "Type")}</span><select class="entrada" name="tipo">${opc([["comision", tr("Comisión", "Commission")], ["compra", tr("Ilustración", "Illustration")]], p.tipo)}</select></label>
         <label class="campo"><span>${tr("Estado", "Status")}</span><select class="entrada" name="estado">${opc(ESTADOS, p.estado)}</select></label></div>
       <label class="campo"><span>${tr("Cliente", "Customer")}</span><select class="entrada" name="cliente_id"><option value="">${tr("— Elegir —", "— Choose —")}</option>${opc(C.sort((a, b) => a.nombre.localeCompare(b.nombre)).map(x => [x.id, x.nombre + (x.correo ? " · " + x.correo : "")]), p.cliente_id)}<option value="__nuevo">${tr("+ Cliente nuevo…", "+ New customer…")}</option></select></label>
       <div class="dos"><label class="campo" data-solo="comision"><span>${tr("Tipo de comisión", "Commission type")}</span><select class="entrada" name="comision_n"><option value="">—</option>${opc(T.sort((a, b) => a.n - b.n).map(t => [t.n, txt(t, "nombre")]), p.comision_n)}</select></label>
         <label class="campo" data-solo="compra"><span>${tr("Ilustración", "Illustration")}</span><select class="entrada" name="obra_id"><option value="">—</option>${opc(O.map(o => [o.id, txt(o, "nombre")]), p.obra_id)}</select></label>
-        <label class="campo"><span>${tr("Formato", "Format")}</span><select class="entrada" name="formato">${opc(Object.entries(FORMATOS), p.formato)}</select></label></div>
-      <label class="campo" data-lic><span>${tr("Uso del archivo", "File use")}</span><select class="entrada" name="licencia">${opc(Object.entries(LICENCIAS), p.licencia || "personal")}</select></label>
+        <label class="campo" data-solo="compra"><span>${tr("Formato", "Format")}</span><select class="entrada" name="formato">${opc(Object.entries(FORMATOS), p.formato)}</select></label></div>
+      <label class="campo"><span>${tr("Tamaño", "Size")}</span><select class="entrada" name="tamano">${id && !p.tamano ? `<option value="">—</option>` : ""}${opc(Object.entries(TAMANOS), p.tamano || (id ? "" : "A4"))}</select></label>
       <label class="campo" data-solo="comision"><span>${tr("Especificaciones", "Specifications")}</span><textarea class="entrada" name="especificaciones">${esc(p.especificaciones)}</textarea></label>
       <div class="dos"><label class="campo"><span>${tr("Valor total (COP)", "Total price (COP)")}</span><input class="entrada" name="monto" inputmode="numeric" value="${p.monto ?? ""}"><small class="peq" id="eAnt"></small></label>
         </div>
@@ -921,27 +968,27 @@ async function editarPedido(id, clientePre){
     let cliente_id = val(ed, "cliente_id");
     if (cliente_id === "__nuevo"){ avisar(tr("No se guardó el pedido", "The order was not saved"), {tipo:"mal", detalle:tr("Primero crea el cliente.", "Create the customer first.")}); return; }
     const tipo = val(ed, "tipo"), pago = ed.querySelector("[data-pago][aria-pressed=true]").dataset.pago, fila = {id:id || null, tipo, estado:val(ed, "estado"), cliente_id:cliente_id || null, comision_n:tipo === "comision" ? num(ed, "comision_n") : null, obra_id:tipo === "compra" ? (val(ed, "obra_id") || null) : null,
-      formato:val(ed, "formato"), licencia:val(ed, "formato") === "dig" ? val(ed, "licencia") || "personal" : null, especificaciones:val(ed, "especificaciones"), monto:num(ed, "monto"), pago, pagado_en:pago === "pagado" ? p.pagado_en || new Date().toISOString() : null, fecha_entrega:val(ed, "fecha_entrega") || null, envio:val(ed, "envio"), guia:val(ed, "guia"), notas:val(ed, "notas")};
+      formato:tipo === "comision" && p.tipo !== "comision" ? "imp" : val(ed, "formato"), tamano:val(ed, "tamano") || null, especificaciones:val(ed, "especificaciones"), monto:num(ed, "monto"), pago, pagado_en:pago === "pagado" ? p.pagado_en || new Date().toISOString() : null, fecha_entrega:val(ed, "fecha_entrega") || null, envio:val(ed, "envio"), guia:val(ed, "guia"), notas:val(ed, "notas")};
     if (pago === "proceso" && fila.estado !== "espera"){ avisar(tr("No se guardó el pedido", "The order was not saved"), {tipo:"mal", detalle:tr("Un pedido solo se hace efectivo con al menos el anticipo pagado. Márcalo como «Anticipo pagado» o «Pagado», o déjalo en espera.", "An order only takes effect once at least the deposit is paid. Mark it «Deposit paid» or «Paid», or leave it on hold.")}); return; }
+    fila.abonado = pago === "anticipo" ? p.pago === "anticipo" && p.abonado != null ? p.abonado : Math.round((fila.monto || 0) * pct / 100) : null;   // lo que ya pagó: el saldo se calcula con esto
     if (id) fila.numero = p.numero;
     const g = await db.guardar("pedidos", fila), nota = val(ed, "nota_evento");
     if (!id || p.estado !== fila.estado || nota) await db.guardar("pedido_eventos", {pedido_id:g.id, estado:!id || p.estado !== fila.estado ? fila.estado : null, nota:!id ? tr("Pedido creado en el panel", "Order created in the panel") : nota});
     const nomCli = v => C.find(x => x.id === v)?.nombre || "—", nom = `${tr("Pedido", "Order")} #${g.numero || p.numero || ""}`;
     if (!id) avisar(tr("Pedido creado", "Order created"), {detalle:`${nom} · ${nomCli(fila.cliente_id)}`});
-    else avisarCambios(nom, cambios(p, fila, [["estado", tr("Estado", "Status"), v => est(v)[1]], ["pago", tr("Pago", "Payment"), v => pagoDe({pago:v})[1]], ["monto", tr("Precio", "Price"), pesos], ["fecha_entrega", tr("Fecha de entrega", "Delivery date"), v => v ? fecha(dia(v)) : "—"], ["cliente_id", tr("Cliente", "Customer"), nomCli], ["tipo", tr("Tipo", "Type"), null], ["comision_n", tr("Tipo de comisión", "Commission type"), v => tipoCom[v] || "—"], ["obra_id", tr("Ilustración", "Illustration"), v => { const o = O.find(x => x.id === v); return o ? txt(o, "nombre") : "—"; }], ["formato", tr("Formato", "Format"), v => FORMATOS[v] || "—"], ["especificaciones", tr("Especificaciones", "Specifications"), null], ["envio", tr("Envío / dirección", "Shipping / address"), null], ["guia", tr("Guía de envío", "Tracking number")], ["notas", tr("Notas internas", "Internal notes"), null]]).concat(nota ? [{n:tr("Nota en el historial", "History note"), txt:""}] : []));
+    else avisarCambios(nom, cambios(p, fila, [["estado", tr("Estado", "Status"), v => est(v)[1]], ["pago", tr("Pago", "Payment"), v => pagoDe({pago:v})[1]], ["monto", tr("Precio", "Price"), pesos], ["fecha_entrega", tr("Fecha de entrega", "Delivery date"), v => v ? fecha(dia(v)) : "—"], ["cliente_id", tr("Cliente", "Customer"), nomCli], ["tipo", tr("Tipo", "Type"), null], ["comision_n", tr("Tipo de comisión", "Commission type"), v => tipoCom[v] || "—"], ["obra_id", tr("Ilustración", "Illustration"), v => { const o = O.find(x => x.id === v); return o ? txt(o, "nombre") : "—"; }], ["formato", tr("Formato", "Format"), v => FORMATOS[v] || "—"], ["tamano", tr("Tamaño", "Size"), null], ["especificaciones", tr("Especificaciones", "Specifications"), null], ["envio", tr("Envío / dirección", "Shipping / address"), null], ["guia", tr("Guía de envío", "Tracking number")], ["notas", tr("Notas internas", "Internal notes"), null]]).concat(nota ? [{n:tr("Nota en el historial", "History note"), txt:""}] : []));
     cerrarEditor(); refrescar();
   },
   ed => {
     const tipoSel = ed.querySelector('[name="tipo"]'), sinc = () => ed.querySelectorAll("[data-solo]").forEach(e => { e.hidden = e.dataset.solo !== tipoSel.value; });
     tipoSel.onchange = sinc; sinc();
     const pg = ed.querySelectorAll("[data-pago]"); pg.forEach(b => b.onclick = () => pg.forEach(x => x.setAttribute("aria-pressed", String(x === b))));
-    // digital: se elige el uso; impreso, enmarcado o comisión: se muestra cuánto es el anticipo y cuánto queda para la entrega
-    let pctA = 50; const sF = ed.querySelector('[name="formato"]'), sT = ed.querySelector('[name="tipo"]'), iM = ed.querySelector('[name="monto"]');
-    const verPago = () => { const dig = sF.value === "dig", con = sT.value === "comision" || !dig, m = +String(iM.value).replace(/\D/g, "") || 0;
-      ed.querySelector("[data-lic]").hidden = !dig || sT.value === "comision";
-      ed.querySelector("#eAnt").textContent = con && m ? tr(`Anticipo (${pctA} %): ${pesos(Math.round(m * pctA / 100))} · al entregar: ${pesos(m - Math.round(m * pctA / 100))} + envío`, `Deposit (${pctA}%): ${pesos(Math.round(m * pctA / 100))} · on delivery: ${pesos(m - Math.round(m * pctA / 100))} + shipping`) : ""; };
+    // impreso o comisión: se muestra cuánto es el anticipo y cuánto queda para la entrega
+    const sF = ed.querySelector('[name="formato"]'), sT = ed.querySelector('[name="tipo"]'), iM = ed.querySelector('[name="monto"]');
+    const verPago = () => { const dig = sF.value === "dig", con = sT.value === "comision" || !dig, m = +String(iM.value).replace(/\D/g, "") || 0, ab = Math.round(m * pct / 100);
+      ed.querySelector("#eAnt").textContent = con && m ? tr(`Anticipo (${pct} %): ${pesos(ab)} · al enviarse: ${pesos(m - ab)}. Incluye aquí el envío.`, `Deposit (${pct}%): ${pesos(ab)} · when shipped: ${pesos(m - ab)}. Include shipping here.`) : ""; };
     [sF, sT].forEach(s => s.addEventListener("change", verPago)); iM.addEventListener("input", verPago); verPago();
-    leerAjustes().then(a => { pctA = a.anticipo ?? 50; verPago(); }).catch(() => {});
+    if (id) pintarCobro(ed.querySelector("#cobro"), p, cl, pct, aj, iM);
     ed.querySelector('[name="cliente_id"]').onchange = e => { if (e.target.value === "__nuevo") editarCliente(null, {pedido:id}); };
     const b = ed.querySelector("[data-borrar]"); if (b) b.onclick = async () => { if (!await confirmar({titulo:tr(`¿Borrar el pedido #${p.numero}?`, `Delete order #${p.numero}?`), texto:tr("También se borra su historial. No se puede deshacer.", "Its history is deleted too. This cannot be undone."), boton:tr("Borrar", "Delete")})) return; try { await db.borrar("pedidos", id); } catch(e){ return error(tr("No se pudo borrar el pedido", "Could not delete the order"), e); } avisar(tr("Pedido borrado", "Order deleted"), {detalle:`#${p.numero}`}); cerrarEditor(); refrescar(); };
     const vc = ed.querySelector("[data-vercli]"); if (vc) vc.onclick = e => { e.preventDefault(); editarCliente(vc.dataset.vercli); };
@@ -1073,7 +1120,7 @@ async function editarObra(id){
         <div class="lado"><label class="boton chico">${ico("subir")}${id ? tr("Cambiar imagen", "Change image") : tr("Subir imagen", "Upload image")}<input type="file" accept="image/*" id="eArch" class="oculto"></label><span>${tr("JPG o PNG. Se optimiza sola al subirla.", "JPG or PNG. It is optimized on upload.")}</span></div></div>
       <label class="campo"><span>${tr("Nombre", "Name")}</span><input class="entrada" name="nombre_es" value="${esc(o.nombre_es)}"></label>
       <label class="campo"><span>${tr("Descripción (máx. 3 líneas en la ficha)", "Description (max. 3 lines on the card)")}</span><textarea class="entrada" name="descripcion_es" maxlength="200">${esc(o.descripcion_es)}</textarea></label>
-      <label class="campo"><span>${tr("Precio desde (COP)", "Price from (COP)")}</span><input class="entrada" name="precio" inputmode="numeric" value="${o.precio ?? ""}"></label>
+      <label class="campo"><span>${tr("Precio digital (COP)", "Digital price (COP)")}</span><input class="entrada" name="precio" inputmode="numeric" value="${o.precio ?? PRECIO_MIN}"><small class="peq">${tr("Mínimo", "Minimum")} ${pesos(PRECIO_MIN)}</small></label>
       <div class="dos"><div class="campo"><span>${tr("Agotada", "Sold out")}</span><button type="button" class="sw agot" role="switch" aria-checked="${!!o.agotada}" aria-label="${tr('Agotada', 'Sold out')}" id="eAgo"></button></div>
         <div class="campo"><span>${tr("Visible en la web", "Visible on the site")}</span><button type="button" class="sw" role="switch" aria-checked="${o.visible !== false}" aria-label="${tr('Visible en la web', 'Visible on the site')}" id="eVis"></button></div></div>
     </div>
@@ -1081,6 +1128,7 @@ async function editarObra(id){
   async ed => {
     const nes = val(ed, "nombre_es"), no = id ? tr("No se guardó la obra", "The artwork was not saved") : tr("No se añadió la obra", "The artwork was not added");
     if (!nes) return falta(ed, "nombre_es", no, tr("Escribe el nombre.", "Enter the name.")); if (!img) return falta(ed, "", no, tr("Sube la imagen.", "Upload the image."));
+    if ((num(ed, "precio") || 0) < PRECIO_MIN) return falta(ed, "precio", no, tr(`El precio mínimo de una ilustración es ${pesos(PRECIO_MIN)}.`, `The minimum price for an illustration is ${pesos(PRECIO_MIN)}.`));
     const agotada = ed.querySelector("#eAgo").getAttribute("aria-checked") === "true"; if (agotada && !o.agotada && !await confirmarAgotada({nombre_es:nes})) return;
     const nid = id || nes.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString(36).slice(-4);
     const fila = {...o, id:nid, orden:o.orden ?? (O.reduce((m, x) => Math.max(m, +x.orden || 0), 0) + 1), nombre_es:nes, descripcion_es:val(ed, "descripcion_es"),
@@ -1113,9 +1161,11 @@ VISTAS.comisiones = async c => {
   };
   await (ped ? verPedidos : verTipos)(c.querySelector("#sub"));
 };
+const precioTipo = t => t.a_convenir ? tr("A convenir", "To be agreed") : +t.precio_max > +t.precio ? `${pesos(t.precio)} – ${pesos(t.precio_max)}` : `${tr("Desde", "From")} ${pesos(t.precio)}`;
+const plazoTipo = t => { const d = +t.dias || 0; if (t.a_convenir || !d) return tr("Plazo a convenir", "Timing to be agreed"); const x = d > 7 && d % 7 === 0 ? `${d / 7} ${tr("semanas", "weeks")}` : `${d} ${d === 1 ? tr("día", "day") : tr("días", "days")}`; return t.dias_minimo ? tr(`Mínimo ${x}, según la complejidad`, `At least ${x}, depending on complexity`) : tr(`${x} desde que se confirma`, `${x} from confirmation`); };
 async function verTipos(c){
   const T = (await db.lista("comision_tipos")).sort((a, b) => a.n - b.n);
-  c.innerHTML = `<div class="bento tipos">${T.map((t, i) => `<article class="carta tipoC"><div class="n"><span>N° ${String(i + 1).padStart(2, "0")}${t.destacado ? tr(" · El más pedido", " · Most requested") : ""}</span><button class="boton chico" type="button" data-t="${t.n}" aria-label="${tr("Editar", "Edit")} ${esc(txt(t, "nombre"))}">${ico("lapiz")}${tr("Editar", "Edit")}</button></div><h3>${esc(txt(t, "nombre"))}</h3><p>${esc(txt(t, "descripcion"))}</p><ul>${[txt(t, "punto1"), txt(t, "punto2")].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("")}</ul><div class="p"><small>${tr("Desde", "From")}</small>${pesos(t.precio)}</div></article>`).join("")}</div>`;
+  c.innerHTML = `<div class="bento tipos">${T.map((t, i) => `<article class="carta tipoC"><div class="n"><span>N° ${String(i + 1).padStart(2, "0")}${t.destacado ? tr(" · El más pedido", " · Most requested") : ""}</span><button class="boton chico" type="button" data-t="${t.n}" aria-label="${tr("Editar", "Edit")} ${esc(txt(t, "nombre"))}">${ico("lapiz")}${tr("Editar", "Edit")}</button></div><h3>${esc(txt(t, "nombre"))}</h3><p>${esc(txt(t, "descripcion"))}</p><ul>${[txt(t, "punto1"), txt(t, "punto2")].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("")}</ul><div class="p">${precioTipo(t)}<small style="display:block;margin-top:4px">${plazoTipo(t)}</small></div></article>`).join("")}</div>`;
   c.querySelectorAll("[data-t]").forEach(b => b.onclick = () => editarTipo(+b.dataset.t));
 }
 async function editarTipo(n){
@@ -1126,29 +1176,53 @@ async function editarTipo(n){
       <label class="campo"><span>${tr("Descripción", "Description")}</span><textarea class="entrada" name="descripcion_es" maxlength="180">${esc(t.descripcion_es)}</textarea></label>
       <label class="campo"><span>${tr("Incluye (1)", "Includes (1)")}</span><input class="entrada" name="punto1_es" value="${esc(t.punto1_es)}"></label>
       <label class="campo"><span>${tr("Incluye (2)", "Includes (2)")}</span><input class="entrada" name="punto2_es" value="${esc(t.punto2_es)}"></label>
-      <label class="campo"><span>${tr("Precio desde (COP)", "Price from (COP)")}</span><input class="entrada" name="precio" inputmode="numeric" value="${t.precio ?? ""}"></label>
+      <div class="dos" data-fijo><label class="campo"><span>${tr("Precio desde (COP)", "Price from (COP)")}</span><input class="entrada" name="precio" inputmode="numeric" value="${t.a_convenir ? "" : t.precio ?? ""}"></label>
+        <label class="campo"><span>${tr("Hasta (COP)", "Up to (COP)")}</span><input class="entrada" name="precio_max" inputmode="numeric" value="${t.precio_max ?? ""}"><small class="peq">${tr("Vacío: «desde… en adelante».", "Empty: “from… up”.")}</small></label></div>
+      <div class="dos" data-fijo><label class="campo"><span>${tr("Plazo (días)", "Timeframe (days)")}</span><input class="entrada" name="dias" inputmode="numeric" value="${t.dias ?? ""}"><small class="peq">${tr("Desde que se confirma.", "From confirmation.")}</small></label>
+        <div class="campo"><span>${tr("Es un plazo mínimo", "It's a minimum")}</span><button type="button" class="sw" role="switch" aria-checked="${!!t.dias_minimo}" aria-label="${tr("Es un plazo mínimo", "It's a minimum")}" id="eMin"></button></div></div>
+      <div class="campo"><span>${tr("Precio a convenir (en la web sale «$ xxxx»)", "Price to be agreed (the site shows “$ xxxx”)")}</span><button type="button" class="sw" role="switch" aria-checked="${!!t.a_convenir}" aria-label="${tr("Precio a convenir", "Price to be agreed")}" id="eConv"></button></div>
       <div class="campo"><span>${tr("Marcar como \"El más pedido\"", "Mark as \"Most requested\"")}</span><button type="button" class="sw" role="switch" aria-checked="${!!t.destacado}" aria-label="${tr('Marcar como El más pedido', 'Mark as Most requested')}" id="eDest"></button></div>
     </div>
     <div class="botones">${n && T.length > 1 ? `<button class="boton rojo" type="button" data-borrar>${ico("basura")}${tr("Borrar", "Delete")}</button>` : ""}<button class="boton verde" type="button" data-guardar>${ico(n ? "check" : "mas")}${n ? tr("Guardar", "Save") : tr("Crear", "Create")}</button></div>`,
   async ed => {
-    const dest = ed.querySelector("#eDest").getAttribute("aria-checked") === "true", fila = {...t, precio:num(ed, "precio") || 0, destacado:dest};
+    const dest = ed.querySelector("#eDest").getAttribute("aria-checked") === "true", on = k => ed.querySelector(k).getAttribute("aria-checked") === "true", conv = on("#eConv"), noT = n ? tr("No se guardó la comisión", "The commission was not saved") : tr("No se creó la comisión", "The commission was not created"),
+      fila = {...t, a_convenir:conv, precio:conv ? 0 : num(ed, "precio") || 0, precio_max:conv ? null : num(ed, "precio_max"), dias:conv ? null : num(ed, "dias") || null, dias_minimo:!conv && on("#eMin"), destacado:dest};
+    if (!conv && !fila.precio) return falta(ed, "precio", noT, tr("Escribe el precio o márcala «a convenir».", "Enter the price or mark it “to be agreed”."));
+    if (fila.precio_max != null && fila.precio_max < fila.precio) return falta(ed, "precio_max", noT, tr("El precio máximo es menor que el inicial.", "The maximum price is lower than the starting one."));
     CAMPOS_TR.comision_tipos.forEach(k => { fila[k + "_es"] = val(ed, k + "_es"); });
-    if (!fila.nombre_es) return falta(ed, "nombre_es", n ? tr("No se guardó la comisión", "The commission was not saved") : tr("No se creó la comisión", "The commission was not created"), tr("Escribe el nombre.", "Enter the name."));
+    if (!fila.nombre_es) return falta(ed, "nombre_es", noT, tr("Escribe el nombre.", "Enter the name."));
     const ing = await conIngles(t, fila, CAMPOS_TR.comision_tipos);
     if (dest) for (const o of T) if (o.n !== t.n && o.destacado) await db.guardar("comision_tipos", {...o, destacado:false});
     await db.guardar("comision_tipos", fila);
-    if (!n) avisar(tr("Comisión creada", "Commission created"), {detalle:[fila.nombre_es, pesos(fila.precio), txtIngles(ing)]});
-    else avisarCambios(fila.nombre_es, cambios(t, fila, [["nombre_es", tr("Título", "Title")], ["descripcion_es", tr("Descripción", "Description"), null], ["precio", tr("Precio", "Price"), pesos], ["punto1_es", tr("Incluye (1)", "Includes (1)"), null], ["punto2_es", tr("Incluye (2)", "Includes (2)"), null], ["destacado", tr("El más pedido", "Most requested"), v => v ? tr("sí", "yes") : "no"]]), txtIngles(ing));
+    if (!n) avisar(tr("Comisión creada", "Commission created"), {detalle:[fila.nombre_es, precioTipo(fila), txtIngles(ing)]});
+    else avisarCambios(fila.nombre_es, cambios({...t, dias_minimo:!!t.dias_minimo, a_convenir:!!t.a_convenir}, fila, [["nombre_es", tr("Título", "Title")], ["descripcion_es", tr("Descripción", "Description"), null], ["precio", tr("Precio", "Price"), pesos], ["precio_max", tr("Precio máximo", "Maximum price"), pesos], ["dias", tr("Plazo", "Timeframe"), v => v ? v + tr(" días", " days") : "—"], ["dias_minimo", tr("Plazo mínimo", "Minimum timeframe"), null], ["a_convenir", tr("A convenir", "To be agreed"), null], ["punto1_es", tr("Incluye (1)", "Includes (1)"), null], ["punto2_es", tr("Incluye (2)", "Includes (2)"), null], ["destacado", tr("El más pedido", "Most requested"), v => v ? tr("sí", "yes") : "no"]]), txtIngles(ing));
     cerrarEditor(); refrescar();
   },
   ed => {
-    const v = ed.querySelector("#eDest"); v.onclick = () => v.setAttribute("aria-checked", String(v.getAttribute("aria-checked") !== "true"));
+    const fijo = () => { const c = ed.querySelector("#eConv").getAttribute("aria-checked") === "true"; ed.querySelectorAll("[data-fijo]").forEach(e => { e.hidden = c; }); };
+    ["#eDest", "#eMin", "#eConv"].forEach(k => { const v = ed.querySelector(k); v.onclick = () => { v.setAttribute("aria-checked", String(v.getAttribute("aria-checked") !== "true")); fijo(); }; }); fijo();
     const b = ed.querySelector("[data-borrar]"); if (b) b.onclick = async () => { if (!await confirmar({titulo:tr(`¿Borrar "${t.nombre_es}"?`, `Delete "${txt(t, "nombre")}"?`), texto:tr("Deja de salir en la web. Los pedidos que la usan se conservan, sin tipo. No se puede deshacer.", "It stops showing on the site. Orders using it are kept, without a type. This cannot be undone."), boton:tr("Borrar", "Delete")})) return; try { await db.borrar("comision_tipos", n); } catch(e){ return error(tr("No se pudo borrar la comisión", "Could not delete the commission"), e); } avisar(tr("Comisión borrada", "Commission deleted"), {detalle:txt(t, "nombre")}); cerrarEditor(); refrescar(); };
   });
 }
 
 /* AJUSTES */
-const leerAjustes = async () => ({id:1, comisiones_abiertas:true, cobros_pausados:false, wompi_llave:"", recargo_comercial:null, recargo_impresa:null, recargo_enmarcada:null, anticipo:50, ...((await db.lista("ajustes"))[0] || {})});
+/* funciones de la base (pagos). En la demostración se imitan en este navegador */
+async function rpc(fn, args = {}){
+  if (!DEMO){ const {data, error} = await sb.rpc(fn, args); if (error) throw error; return data; }
+  const d = demo.leer(), w = d.wompi = d.wompi || {};
+  if (fn === "guardar_secretos_wompi"){ if (args.p_integridad) w.integridad = args.p_integridad.split("_")[0]; if (args.p_eventos) w.eventos = args.p_eventos.split("_")[0]; }
+  if (fn === "borrar_secretos_wompi") d.wompi = {};
+  demo.escribir(d); return {integridad:(d.wompi || {}).integridad || null, eventos:(d.wompi || {}).eventos || null};
+}
+/* qué falta para cobrar: llave pública, secreto de integridad y secreto de eventos, los tres del mismo ambiente */
+async function estadoWompi(aj){
+  const amb = (/^pub_(test|prod)_/.exec(aj.wompi_llave || "") || [])[1] || "", s = amb ? await rpc("estado_wompi").catch(() => null) : {}, ok = k => !!s && s[k] === amb;
+  return {amb, s, instalado:!!s, integridad:ok("integridad"), eventos:ok("eventos"), listo:!!amb && ok("integridad") && ok("eventos")};
+}
+const URL_EVENTOS = DEMO ? "" : `${NUBE.url}/rest/v1/rpc/wompi_evento?apikey=${NUBE.clave}`;
+const copiar = async (t, titulo) => { try { await navigator.clipboard.writeText(t); avisar(titulo); } catch(e){ avisar(titulo, {tipo:"info", detalle:t}); } };
+const leerCobro = async () => ({id:1, llave:"", titular:"", ...((await db.lista("cobro").catch(() => []))[0] || {})});
+const leerAjustes = async () => ({id:1, comisiones_abiertas:true, cobros_pausados:false, wompi_llave:"", recargo_impresa:10000, anticipo:50, cobro_listo:false, ...((await db.lista("ajustes"))[0] || {})});
 /* Wompi: la llave pública se comprueba con Wompi; las privadas nunca se guardan aquí */
 const METODOS = {CARD:tr("Tarjetas", "Cards"), PSE:"PSE", NEQUI:"Nequi", BANCOLOMBIA_TRANSFER:tr("Botón Bancolombia", "Bancolombia button"), BANCOLOMBIA_QR:"QR Bancolombia", BANCOLOMBIA_COLLECT:tr("Corresponsal Bancolombia", "Bancolombia agent"), DAVIPLATA:"DaviPlata", PCOL:tr("Puntos Colombia", "Puntos Colombia"), BNPL_BANCOLOMBIA:tr("Cuotas Bancolombia", "Bancolombia installments"), SU_PLUS:"SU+ Pay"};
 async function wompi(llave){
@@ -1156,21 +1230,24 @@ async function wompi(llave){
   if (!r.ok) return null; const d = (await r.json()).data || {}; return {nombre:d.name || d.legal_name || "", metodos:(d.accepted_payment_methods || (d.payment_methods || []).map(m => m.name) || []).map(m => METODOS[m] || m)};
 }
 VISTAS.ajustes = async c => {
-  const aj = await leerAjustes(), ll = aj.wompi_llave || "", prueba = /^pub_test_/.test(ll), act = !aj.cobros_pausados;
+  const aj = await leerAjustes(), ll = aj.wompi_llave || "", prueba = /^pub_test_/.test(ll), act = !aj.cobros_pausados, w = await estadoWompi(aj), co = await leerCobro();
   const guardar = async cambio => { try { await db.guardar("ajustes", {...aj, ...cambio}); return true; } catch(e){ error(tr("No se pudo guardar", "Could not save"), e); return false; } };
   c.innerHTML = cab(tr("Ajustes", "Settings"), "") + `
     <div class="bento ajustes">
-      <section class="carta w"><div class="cabA"><span class="ic">${ico("pago")}</span><span class="estW ${ll ? prueba ? "prueba" : "si" : ""}">${ll ? prueba ? tr("Modo de prueba", "Test mode") : tr("Conectado", "Connected") : tr("Sin conectar", "Not connected")}</span></div><h2>${tr("Pagos con Wompi", "Payments with Wompi")}</h2>
-        ${ll ? `<dl class="datosL" id="wD"><div class="lin1"><dt>${tr("Comercio", "Business")}</dt><dd id="wN">…</dd></div><div class="lin1"><dt>${tr("Medios de pago", "Payment methods")}</dt><dd id="wM">…</dd></div><div class="lin1"><dt>${tr("Llave pública", "Public key")}</dt><dd>${esc(ll.slice(0, 9))}••••${esc(ll.slice(-4))}</dd></div></dl><p class="peq">${tr("Falta conectar la firma del servidor para cobrar desde la web.", "The server signature still has to be connected to charge on the site.")}</p><div class="dosB"><a class="boton" href="https://comercios.wompi.co" target="_blank" rel="noopener">${tr("Abrir Wompi", "Open Wompi")}</a><button class="boton rojo" type="button" id="wQ">${tr("Desconectar", "Disconnect")}</button></div>`
-        : `<form id="wF" novalidate><label class="campo"><span>${tr("Llave pública", "Public key")}</span><input class="entrada" name="llave" placeholder="pub_prod_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><p class="peq">${tr("Está en Wompi, en Desarrolladores. Pega solo la pública: las llaves privadas no van aquí.", "Find it in Wompi, under Developers. Paste only the public one: private keys don't go here.")}</p><button class="boton verde">${tr("Conectar", "Connect")}</button></form>`}</section>
+      <section class="carta w"><div class="cabA"><span class="ic">${ico("pago")}</span><span class="estW ${w.listo ? prueba ? "prueba" : "si" : ""}">${w.listo ? prueba ? tr("Modo de prueba", "Test mode") : tr("Conectado", "Connected") : ll ? tr("Incompleto", "Incomplete") : tr("Sin conectar", "Not connected")}</span></div><h2>${tr("Pagos con Wompi", "Payments with Wompi")}</h2>
+        ${ll ? `<dl class="datosL" id="wD"><div class="lin1"><dt>${tr("Comercio", "Business")}</dt><dd id="wN">…</dd></div><div class="lin1"><dt>${tr("Medios de pago", "Payment methods")}</dt><dd id="wM">…</dd></div><div class="lin1"><dt>${tr("Llave pública", "Public key")}</dt><dd>${esc(ll.slice(0, 9))}••••${esc(ll.slice(-4))}</dd></div></dl>${!w.instalado ? `<p class="peq">${tr("Falta instalar los pagos en la base de datos.", "Payments still have to be installed in the database.")}</p>` : `<form id="wS" novalidate>${[["integridad", tr("Secreto de integridad", "Integrity secret"), "integrity"], ["eventos", tr("Secreto de eventos", "Events secret"), "events"]].map(([k, n, pre]) => `<label class="campo"><span class="lS">${n}<b class="pago ${w[k] ? "pagado" : "proceso"}">${ico(w[k] ? "check" : "reloj")}${w[k] ? tr("Guardado", "Saved") : tr("Falta", "Missing")}</b></span><input class="entrada" type="password" name="${k}" placeholder="${w[k] ? "••••••••" : `${w.amb}_${pre}_…`}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`).join("")}<button class="boton verde">${tr("Guardar secretos", "Save secrets")}</button></form>
+          <div class="campo"><span>${tr("URL de eventos (se pega en Wompi)", "Events URL (paste it in Wompi)")}</span><button class="boton ancho" type="button" id="wU">${tr("Copiar URL de eventos", "Copy events URL")}</button></div>`}<div class="dosB"><a class="boton" href="https://comercios.wompi.co" target="_blank" rel="noopener">${tr("Abrir Wompi", "Open Wompi")}</a><button class="boton rojo" type="button" id="wQ">${tr("Desconectar", "Disconnect")}</button></div>`
+        : `<form id="wF" novalidate><label class="campo"><span>${tr("Llave pública", "Public key")}</span><input class="entrada" name="llave" placeholder="pub_prod_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><p class="peq">${tr("Está en Wompi, en Desarrolladores. La llave privada (prv_) no se usa.", "Find it in Wompi, under Developers. The private key (prv_) is not used.")}</p><button class="boton verde">${tr("Conectar", "Connect")}</button></form>`}</section>
+      <section class="carta w"><div class="cabA"><span class="ic">${ico("qr")}</span><span class="estW ${co.llave ? "si" : ""}">${co.llave ? tr("Listo", "Ready") : tr("Sin llave", "No key")}</span></div><h2>${tr("Cobro con código QR", "QR code payments")}</h2>
+        <p class="peq">${tr("Cada pedido tiene su código QR. Al abrirlo, el cliente ve cuánto paga y a qué llave Bre-B; tú marcas el pago cuando te llegue.", "Every order has its QR code. When opened, the customer sees the amount and your Bre-B key; you mark the payment when it arrives.")}</p>
+        <form id="cF" novalidate><label class="campo"><span>${tr("Llave Bre-B", "Bre-B key")}</span><input class="entrada" name="llave" maxlength="92" placeholder="@agrio" value="${esc(co.llave)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><small class="peq">${tr("Mejor una alfanumérica (@…): no muestra tu cédula ni tu celular.", "An alphanumeric one (@…) is better: it doesn't reveal your ID or phone.")}</small></label>
+          <label class="campo"><span>${tr("A nombre de", "Account holder")}</span><input class="entrada" name="titular" maxlength="80" value="${esc(co.titular)}" autocomplete="off"></label><button class="boton verde">${ico("check")}${tr("Guardar", "Save")}</button></form></section>
       <section class="carta w"><span class="ic">${ico("pago")}</span><h2>${tr("Precios por formato", "Prices by format")}</h2>
-        <p class="peq">${tr("El precio de cada obra es el digital de uso personal. Aquí defines cuánto suma cada formato. Si dejas uno vacío, en la web sale «a confirmar».", "Each artwork's price is the digital personal-use one. Set here how much each format adds. If you leave one empty, the site shows “to be confirmed”.")}</p>
+        <p class="peq">${tr("El precio de cada obra es el digital. La impresa sale en la web como «Desde»: ese precio más lo que pongas aquí. El valor final, con el envío, lo escribes en cada pedido.", "Each artwork's price is the digital one. Prints show as “From” on the site: that price plus what you set here. You write the final amount, with shipping, in each order.")}</p>
         <form id="pF" novalidate><div class="dos">
-          <label class="campo"><span>${tr("Uso comercial (+ %)", "Commercial use (+ %)")}</span><input class="entrada" name="recargo_comercial" inputmode="numeric" placeholder="${tr("Ej.: 100", "E.g.: 100")}" value="${aj.recargo_comercial ?? ""}"></label>
+          <label class="campo"><span>${tr("Impresa: suma (COP)", "Print adds (COP)")}</span><input class="entrada" name="recargo_impresa" inputmode="numeric" value="${aj.recargo_impresa ?? 10000}"></label>
           <label class="campo"><span>${tr("Anticipo (%)", "Deposit (%)")}</span><input class="entrada" name="anticipo" inputmode="numeric" value="${aj.anticipo ?? 50}"></label></div>
-          <div class="dos"><label class="campo"><span>${tr("Impresa (+ COP)", "Print (+ COP)")}</span><input class="entrada" name="recargo_impresa" inputmode="numeric" placeholder="${tr("Ej.: 80000", "E.g.: 80000")}" value="${aj.recargo_impresa ?? ""}"></label>
-          <label class="campo"><span>${tr("Enmarcada (+ COP)", "Framed (+ COP)")}</span><input class="entrada" name="recargo_enmarcada" inputmode="numeric" placeholder="${tr("Ej.: 180000", "E.g.: 180000")}" value="${aj.recargo_enmarcada ?? ""}"></label></div>
-          <p class="peq">${tr("Ningún pedido se hace efectivo sin pagar al menos el 50 %. Lo impreso, lo enmarcado y las comisiones se pagan con anticipo; el resto y el envío, al entregar. Lo digital se paga completo.", "No order takes effect until at least 50% is paid. Prints, framed pieces and commissions are paid with a deposit; the rest and shipping on delivery. Digital is paid in full.")}</p>
+          <p class="peq">${tr("Ningún pedido se hace efectivo sin pagar al menos el 50 %. Lo impreso y las comisiones se pagan con anticipo; el resto, al enviarse. Lo digital se paga completo.", "No order takes effect until at least 50% is paid. Prints and commissions are paid with a deposit; the rest when it ships. Digital is paid in full.")}</p>
           <button class="boton verde">${ico("check")}${tr("Guardar precios", "Save prices")}</button></form></section>
       <section class="carta"><div class="cabA"><span class="ic">${ico("pausa")}</span><button class="sw" type="button" role="switch" aria-checked="${act}" aria-label="${tr("Cobros activos", "Charges active")}" id="cP"></button></div><h2>${act ? tr("Cobros activos", "Charges active") : tr("Cobros en pausa", "Charges paused")}</h2><p class="peq">${act ? tr("La web deja comprar las ilustraciones.", "The site lets people buy illustrations.") : tr("La web no deja comprar hasta que los actives.", "The site won't let people buy until you turn them on.")}</p></section>
       <section class="carta"><span class="ic">${ico("nube")}</span><h2>${tr("Base de datos", "Database")}</h2><p>${DEMO ? tr("<b>Modo demostración.</b> No hay base de datos conectada: todo se guarda solo en este navegador. Para conectarla, hay que crear el proyecto en Supabase (la guía está en la carpeta del proyecto) y poner su dirección y su clave pública en <i>nube.js</i>.", "<b>Demo mode.</b> No database is connected: everything is saved only in this browser. To connect it, create the Supabase project (the guide is in the project folder) and put its URL and public key in <i>nube.js</i>.") : tr("<b>Conectado a la base de datos.</b> Los cambios se ven en la web al guardar.", "<b>Connected to the database.</b> Changes show on the site when you save.")}</p></section>
@@ -1179,12 +1256,17 @@ VISTAS.ajustes = async c => {
       ${DEMO ? `<section class="carta"><span class="ic">${ico("vuelve")}</span><h2>${tr("Datos de ejemplo", "Sample data")}</h2><p class="peq">${tr("Borra los cambios de la demostración y vuelve al inicio.", "Clears the demo's changes and starts over.")}</p><button class="boton rojo" type="button" id="aRst">${ico("vuelve")}${tr("Volver a los datos de ejemplo", "Restore sample data")}</button></section>` : ""}</div>`;
   const pF = c.querySelector("#pF"); pF.onsubmit = async ev => {
     ev.preventDefault(); const no = tr("No se guardaron los precios", "Prices were not saved"), n = k => { const v = pF[k].value.replace(/\D/g, ""); return v === "" ? null : +v; };
-    const cambio = {recargo_comercial:n("recargo_comercial"), recargo_impresa:n("recargo_impresa"), recargo_enmarcada:n("recargo_enmarcada"), anticipo:n("anticipo") ?? 50};
+    const cambio = {recargo_impresa:n("recargo_impresa") ?? 10000, anticipo:n("anticipo") ?? 50};
     if (cambio.anticipo < 50 || cambio.anticipo > 100) return falta(pF, "anticipo", no, tr("El anticipo va de 50 a 100 %.", "The deposit goes from 50 to 100%."));
-    if (cambio.recargo_comercial != null && cambio.recargo_comercial > 1000) return falta(pF, "recargo_comercial", no, tr("Máximo 1000 %.", "Maximum 1000%."));
     const bt = pF.querySelector("button"); bt.disabled = true;
     if (await guardar(cambio)) avisar(tr("Precios guardados", "Prices saved"), {detalle:tr("La web ya los usa.", "The site uses them now.")});
     bt.disabled = false;
+  };
+  const cF = c.querySelector("#cF"); cF.onsubmit = async ev => {
+    ev.preventDefault(); const llave = cF.llave.value.trim(), titular = cF.titular.value.trim();
+    if (llave && !titular) return falta(cF, "titular", tr("No se guardó la llave", "The key was not saved"), tr("Escribe a nombre de quién está, para que el cliente lo confirme.", "Enter the account holder so the customer can confirm it."));
+    try { await db.guardar("cobro", {id:1, llave, titular}); } catch(e){ return error(tr("No se guardó la llave", "The key was not saved"), e); }
+    if (await guardar({cobro_listo:!!llave})){ avisar(llave ? tr("Llave guardada", "Key saved") : tr("Llave quitada", "Key removed"), {detalle:llave ? tr("La web ya puede cobrar con código QR.", "The site can now charge with a QR code.") : ""}); refrescar(); }
   };
   c.querySelector("#cP").onclick = async () => {
     if (act && !await confirmar({titulo:tr("¿Pausar los cobros?", "Pause charges?"), texto:tr("Nadie podrá comprar en la web hasta que los actives. Los pedidos en curso no cambian.", "Nobody can buy on the site until you turn them on. Current orders don't change."), boton:tr("Pausar", "Pause"), icono:"pausa"})) return;
@@ -1192,11 +1274,19 @@ VISTAS.ajustes = async c => {
   };
   const wF = c.querySelector("#wF"); if (wF) wF.onsubmit = async ev => {
     ev.preventDefault(); const v = wF.llave.value.trim(), bt = wF.querySelector("button"), no = tr("Wompi no se conectó", "Wompi was not connected");
-    if (/^prv_|integrity|events/.test(v)){ wF.llave.value = ""; return falta(wF, "llave", no, tr("Esa es una llave privada. Usa la que empieza por pub_.", "That is a private key. Use the one starting with pub_.")); }
+    if (/^prv_|integrity|events/.test(v)){ wF.llave.value = ""; return falta(wF, "llave", no, tr("Esa no es la llave pública. Usa la que empieza por pub_.", "That is not the public key. Use the one starting with pub_.")); }
     if (!/^pub_(test|prod)_[A-Za-z0-9]{6,}$/.test(v)) return falta(wF, "llave", no, tr("La llave pública empieza por pub_prod_ o pub_test_.", "The public key starts with pub_prod_ or pub_test_."));
-    bt.disabled = true; try { const r = await wompi(v); if (!r) falta(wF, "llave", no, tr("Wompi no reconoce esa llave.", "Wompi doesn't recognize that key.")); else if (await guardar({wompi_llave:v})){ avisar(tr("Wompi conectado", "Wompi connected"), {detalle:r.nombre}); refrescar(); } } catch(e){ error(no, new Error(tr("No hubo respuesta de Wompi. Intenta de nuevo.", "Wompi did not answer. Try again."))); } bt.disabled = false;
+    bt.disabled = true; try { const r = await wompi(v); if (!r) falta(wF, "llave", no, tr("Wompi no reconoce esa llave.", "Wompi doesn't recognize that key.")); else if (await guardar({wompi_llave:v})){ avisar(tr("Llave pública guardada", "Public key saved"), {detalle:r.nombre}); refrescar(); } } catch(e){ error(no, new Error(tr("No hubo respuesta de Wompi. Intenta de nuevo.", "Wompi did not answer. Try again."))); } bt.disabled = false;
   };
-  const wQ = c.querySelector("#wQ"); if (wQ) wQ.onclick = async () => { if (!await confirmar({titulo:tr("¿Desconectar Wompi?", "Disconnect Wompi?"), texto:tr("La web deja de cobrar con Wompi. Puedes conectarlo otra vez.", "The site stops charging with Wompi. You can connect it again."), boton:tr("Desconectar", "Disconnect"), icono:"pago"})) return; if (await guardar({wompi_llave:""})){ avisar(tr("Wompi desconectado", "Wompi disconnected")); refrescar(); } };
+  const wQ = c.querySelector("#wQ"); if (wQ) wQ.onclick = async () => { if (!await confirmar({titulo:tr("¿Desconectar Wompi?", "Disconnect Wompi?"), texto:tr("La web deja de cobrar con Wompi. Puedes conectarlo otra vez.", "The site stops charging with Wompi. You can connect it again."), boton:tr("Desconectar", "Disconnect"), icono:"pago"})) return; if (await guardar({wompi_llave:""})){ await rpc("borrar_secretos_wompi").catch(() => {}); avisar(tr("Wompi desconectado", "Wompi disconnected")); refrescar(); } };
+  const wU = c.querySelector("#wU"); if (wU) wU.onclick = () => copiar(URL_EVENTOS, tr("URL de eventos copiada", "Events URL copied"));
+  const wS = c.querySelector("#wS"); if (wS) wS.onsubmit = async ev => {
+    ev.preventDefault(); const i = wS.integridad.value.trim(), e = wS.eventos.value.trim(), no = tr("No se guardaron los secretos", "The secrets were not saved"), bien = (v, p) => new RegExp(`^${w.amb}_${p}_[A-Za-z0-9]{8,}$`).test(v);
+    if (!i && !e) return falta(wS, w.integridad ? "eventos" : "integridad", no, tr("Pega al menos uno.", "Paste at least one."));
+    if (i && !bien(i, "integrity")) return falta(wS, "integridad", no, tr(`El de integridad empieza por ${w.amb}_integrity_.`, `The integrity one starts with ${w.amb}_integrity_.`));
+    if (e && !bien(e, "events")) return falta(wS, "eventos", no, tr(`El de eventos empieza por ${w.amb}_events_.`, `The events one starts with ${w.amb}_events_.`));
+    const bt = wS.querySelector("button"); bt.disabled = true; try { await rpc("guardar_secretos_wompi", {p_integridad:i, p_eventos:e}); avisar(tr("Secretos guardados", "Secrets saved"), {detalle:tr("Nadie puede volver a verlos, tampoco desde el panel.", "Nobody can see them again, not even in the panel.")}); refrescar(); } catch(er){ error(no, er); } bt.disabled = false;
+  };
   if (ll) wompi(ll).then(r => { const n = c.querySelector("#wN"), m = c.querySelector("#wM"); if (!n) return; n.textContent = r ? r.nombre || "—" : tr("Wompi no reconoce la llave", "Wompi doesn't recognize the key"); m.textContent = r && r.metodos.length ? r.metodos.join(", ") : "—"; }).catch(() => { const n = c.querySelector("#wN"), m = c.querySelector("#wM"); if (n){ n.textContent = tr("Sin respuesta", "No answer"); m.textContent = "—"; } });
   c.querySelector("#aRes").onclick = async () => { const d = {}; for (const t of Object.keys(TABLAS)) d[t] = await db.lista(t); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], {type:"application/json"})); a.download = `respaldo-agrio-${new Date().toISOString().slice(0, 10)}.json`; a.click(); };
   const r = c.querySelector("#aRst"); if (r) r.onclick = async () => { if (!await confirmar({titulo:tr("¿Volver a los datos de ejemplo?", "Restore sample data?"), texto:tr("Se borran los cambios de la demostración.", "The demo's changes are cleared."), boton:tr("Volver", "Restore"), icono:"vuelve"})) return; localStorage.removeItem(LS); ir("ajustes"); avisar(tr("Datos de ejemplo restaurados", "Sample data restored")); };
