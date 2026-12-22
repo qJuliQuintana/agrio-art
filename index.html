@@ -41,6 +41,9 @@ document.documentElement.classList.add("fondo-carga");   // la web usa el mismo 
   --grano-osc:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 
+/* el ritmo de toda la web. t1: respuesta al toque · t2: cambios de contenido · t3: paneles y ventanas.
+   llega: lo que entra (rápido y se posa) · sale: lo que se va · pasa: lo que se mueve de un sitio a otro. En JavaScript, lo mismo en MOV */
+:root{--t1:.18s;--t2:.34s;--t3:.48s;--llega:cubic-bezier(.22,1,.36,1);--sale:cubic-bezier(.5,0,.75,.2);--pasa:cubic-bezier(.65,0,.35,1)}
 :root{--blanco5:#C3C2BE;--mono:"Instrument Sans",system-ui,sans-serif;--cond:"Fira Sans Extra Condensed",sans-serif;--gris5:#8F8D88}
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--blanco5);color-scheme:light;-webkit-text-size-adjust:100%}
@@ -57,6 +60,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;back
 img{display:block;max-width:100%}
 a{color:inherit}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a,button{-webkit-tap-highlight-color:transparent}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:2px solid var(--acento);outline-offset:3px}
 dialog{color-scheme:dark}
@@ -99,13 +103,13 @@ html.cargando .fondo-web i{animation-play-state:paused}
 .cab .izq{margin:0;justify-self:start}
 .chip{display:inline-flex;align-items:center;gap:14px;padding:10px 16px;border-radius:999px;background:rgba(244,242,237,.74);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);color:#2a2a2b;box-shadow:0 8px 24px -10px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.05)}
 .pildora{position:relative;display:flex;gap:2px;padding:4px;border:0;border-radius:999px;background:rgba(244,242,237,.74);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 8px 24px -10px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.05);font:700 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.04em}
-.pildora a{position:relative;z-index:1;padding:8px 13px;border-radius:999px;text-decoration:none;color:#3a3a3b;transition:color .45s ease}
+.pildora a{position:relative;z-index:1;padding:8px 13px;border-radius:999px;text-decoration:none;color:#3a3a3b;transition:color var(--t3) var(--pasa)}
 .pildora a[aria-current="true"]{color:#1C1C1D}
 @media (max-width:359px){.cab .idioma.chip{gap:0;font-size:0}.idioma.chip span{font-size:12px}.idioma.chip span.on{display:none}.idioma.chip span:not(.on){opacity:.8}.cab .pildora a{padding-inline:5px}}
-.pildora .burbuja{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:#E07F97;opacity:0;pointer-events:none;transition:opacity .2s}
+.pildora .burbuja{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:#E07F97;opacity:0;pointer-events:none;transition:opacity var(--t2) var(--llega),transform .62s var(--pasa),width .62s var(--pasa)}
 .cab .der{justify-self:end;display:flex;align-items:center;gap:10px}
 .idioma.chip{gap:6px}
-.idioma span{opacity:.45}.idioma span.on{opacity:1;color:#b8516d}
+.idioma span{opacity:.45;transition:opacity var(--t2) var(--llega),color var(--t2) var(--llega)}.idioma span.on{opacity:1;color:#b8516d}
 .ca-btn{display:inline-flex;align-items:center;gap:7px}
 .ca-btn .ico{width:16px;height:16px}
 /* área táctil de 44 px sin cambiar el tamaño que se ve */
@@ -113,17 +117,17 @@ html.cargando .fondo-web i{animation-play-state:paused}
 .idioma.chip::after,.ca-btn.chip::after,.pildora a::after,.vseg button::after{content:"";position:absolute;inset:50% 0 auto;height:44px;translate:0 -50%}
 .ca-n{min-width:18px;height:18px;padding:0 5px;background:var(--acento);color:#1C1C1D;font:700 11px/18px var(--mono);text-align:center}
 .ca-n[hidden]{display:none}
-.com-fijo{position:fixed;right:clamp(14px,2vw,28px);bottom:clamp(14px,2.4vh,26px);z-index:81;display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border-radius:999px;background:#E68AA1;color:#1C1C1D;font:800 14px/1 var(--texto);text-decoration:none;box-shadow:0 14px 30px -12px rgba(236,154,174,.75);transition:translate .2s,box-shadow .2s}
+.com-fijo{position:fixed;right:clamp(14px,2vw,28px);bottom:clamp(14px,2.4vh,26px);z-index:81;display:inline-flex;align-items:center;gap:10px;padding:14px 20px;border-radius:999px;background:#E68AA1;color:#1C1C1D;font:800 14px/1 var(--texto);text-decoration:none;box-shadow:0 14px 30px -12px rgba(236,154,174,.75)}
 .com-fijo:hover{translate:0 -2px;box-shadow:0 18px 36px -12px rgba(236,154,174,.9)}
-.com-fijo i{font-style:normal;font-size:16px;transition:translate .2s}
+.com-fijo i{font-style:normal;font-size:16px;transition:translate var(--t1) var(--llega)}
 .com-fijo:hover i{translate:3px 0}
-.ficha-esq{position:fixed;left:clamp(14px,2vw,28px);bottom:clamp(14px,2.4vh,26px);z-index:79;width:250px;border:1px solid rgba(28,28,29,.45);font:400 10.5px/1.4 var(--mono);color:#3a3a3b;transition:opacity .4s}
+.ficha-esq{position:fixed;left:clamp(14px,2vw,28px);bottom:clamp(14px,2.4vh,26px);z-index:79;width:250px;border:1px solid rgba(28,28,29,.45);font:400 10.5px/1.4 var(--mono);color:#3a3a3b;transition:opacity var(--t2) var(--llega)}
 .ficha-esq p{margin:0;padding:7px 9px;text-transform:uppercase}
 .ficha-esq p+p{border-top:1px solid rgba(28,28,29,.45);display:flex;justify-content:space-between}
-.bajar{position:fixed;left:0;right:0;bottom:clamp(20px,3.4vh,32px);z-index:79;margin:0;text-align:center;font:400 11px/1 var(--mono);letter-spacing:.2em;color:#77756f;text-transform:uppercase;pointer-events:none;transition:opacity .4s}
+.bajar{position:fixed;left:0;right:0;bottom:clamp(20px,3.4vh,32px);z-index:79;margin:0;text-align:center;font:400 11px/1 var(--mono);letter-spacing:.2em;color:#77756f;text-transform:uppercase;pointer-events:none;transition:opacity var(--t2) var(--llega)}
 
 /* ---------- Escena 3D ---------- */
-.ficha-esq{position:fixed;left:clamp(14px,2vw,28px);bottom:clamp(14px,2.4vh,26px);z-index:79;display:grid;grid-template-columns:34px 1fr;width:330px;border:1px solid #2a2a2b;background:rgba(244,242,237,.94);font:400 11px/1.4 var(--mono);color:#2a2a2b;transition:opacity .3s}
+.ficha-esq{position:fixed;left:clamp(14px,2vw,28px);bottom:clamp(14px,2.4vh,26px);z-index:79;display:grid;grid-template-columns:34px 1fr;width:330px;border:1px solid #2a2a2b;background:rgba(244,242,237,.94);font:400 11px/1.4 var(--mono);color:#2a2a2b;transition:opacity var(--t2) var(--llega)}
 .ficha-esq .fe-nombre{border-right:1px solid #2a2a2b;display:grid;place-items:center}
 .ficha-esq .fe-nombre span{writing-mode:vertical-rl;rotate:180deg;letter-spacing:.08em}
 .ficha-esq .fe-desc{margin:0;padding:8px 10px;text-transform:uppercase}
@@ -136,11 +140,11 @@ html.cargando .fondo-web i{animation-play-state:paused}
 #escena{position:fixed;inset:0;z-index:2;width:100%;height:100%;display:block;pointer-events:none}
 .zonas{position:fixed;inset:0;z-index:3;pointer-events:none}
 @media (pointer:coarse){ #escena,.zonas{bottom:auto;height:100lvh} }   /* en pantallas táctiles el lienzo no cambia de alto cuando aparece o se esconde la barra del navegador */
-.zona{position:absolute;pointer-events:auto;border-radius:4px;transition:box-shadow .15s,background-color .15s}
+.zona{position:absolute;pointer-events:auto;border-radius:4px;transition:box-shadow var(--t1) var(--llega),background-color var(--t1) var(--llega)}
 .zona:hover,.zona:focus-visible{box-shadow:0 0 0 2px var(--acento),0 0 24px rgba(214,113,140,.45);background:rgba(214,113,140,.08)}
 .zona[hidden]{display:none}
 .zona.en-ficha:hover,.zona.en-ficha:focus-visible{box-shadow:none;background:none;outline:none}
-.zona.ficha{pointer-events:none;border-radius:2px;transition:background-color .3s ease,box-shadow .3s ease}
+.zona.ficha{pointer-events:none;border-radius:2px;transition:background-color var(--t2) var(--llega),box-shadow var(--t2) var(--llega)}
 .zona.ficha.on{background:rgba(214,113,140,.13);box-shadow:0 0 34px rgba(214,113,140,.5),0 0 10px rgba(214,113,140,.3)}
 .recorrido{position:relative;z-index:0}
 /* ilustraciones en HTML: solo se muestran si el navegador no tiene 3D */
@@ -155,10 +159,10 @@ html.no3d #escena,html.no3d .zonas{display:none}
 /* Bento en filas justificadas: en cada fila las ilustraciones comparten altura y llenan todo el ancho, completas y sin huecos */
 .bento{display:grid;gap:var(--g);--g:clamp(14px,1.5vw,20px)}
 .fila-b{display:flex;align-items:stretch;gap:var(--g)}
-.obra{position:relative;min-width:0;display:flex;flex-direction:column;background:var(--papel);color:var(--negro);box-shadow:0 22px 44px -26px rgba(0,0,0,.9);transition:transform .25s ease,box-shadow .3s ease}
+.obra{position:relative;min-width:0;display:flex;flex-direction:column;background:var(--papel);color:var(--negro);box-shadow:0 22px 44px -26px rgba(0,0,0,.9);transition:transform var(--t2) var(--llega),box-shadow var(--t2) var(--llega)}
 .obra:hover,.obra:focus-within{transform:translateY(-4px);box-shadow:0 0 0 2px var(--acento),0 26px 50px -20px rgba(214,113,140,.5)}
 .lam{position:relative;display:block;width:100%;overflow:hidden;background:#111;cursor:zoom-in}
-.lam img{width:100%;height:auto;object-fit:cover;background:#151516;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.lam img{width:100%;height:auto;object-fit:cover;background:#151516;transition:transform var(--t3) var(--llega)}
 .obra:hover .lam img{transform:scale(1.04)}
 .estado{position:absolute;top:12px;left:12px;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:rgba(20,20,22,.3);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:#fff;font-weight:800;font-size:11.5px}
 .estado i{width:7px;height:7px;border-radius:50%;background:#8FD6A3;box-shadow:0 0 8px #8FD6A3}
@@ -167,7 +171,7 @@ html.no3d #escena,html.no3d .zonas{display:none}
 .cap .fila{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px}
 .cap b{font:600 21px/1.05 var(--titulo);letter-spacing:-.02em}
 .cap .precio-c{font-weight:800;font-size:14px;white-space:nowrap}
-.cap .accion{margin-top:auto;display:inline-flex;justify-content:center;padding:10px 14px;background:var(--negro);color:var(--papel);font-weight:800;font-size:13.5px;transition:background-color .15s,color .15s}
+.cap .accion{margin-top:auto;display:inline-flex;justify-content:center;padding:10px 14px;background:var(--negro);color:var(--papel);font-weight:800;font-size:13.5px;transition:background-color var(--t1) var(--llega),color var(--t1) var(--llega)}
 .cap .accion:hover{background:var(--acento);color:var(--negro)}
 .cap .accion.en-carrito{background:var(--acento);color:var(--negro)}
 .cap .accion.consultar{background:transparent;color:var(--negro);box-shadow:inset 0 0 0 2px var(--negro)}
@@ -175,7 +179,7 @@ html.no3d #escena,html.no3d .zonas{display:none}
 /* Entrada y salida de las cards con el scroll: suben si bajas, bajan si subes */
 .obra.espera{opacity:0;translate:0 70px}
 .obra.espera.arriba{translate:0 -70px}
-.obra.sube{transition:translate 1s cubic-bezier(.33,1,.68,1),opacity .8s cubic-bezier(.33,1,.68,1),transform .25s ease,box-shadow .3s ease}
+.obra.sube{transition:translate 1s var(--llega),opacity .8s var(--llega),transform var(--t2) var(--llega),box-shadow var(--t2) var(--llega)}
 
 
 html.no3d .ilustraciones{display:grid;background:#1C1C1D;color:var(--papel)}
@@ -185,23 +189,34 @@ html.no3d .ilustraciones{display:grid;background:#1C1C1D;color:var(--papel)}
 .vuelo{position:fixed;inset:0;width:100vw;height:100vh;z-index:90;pointer-events:none}
 
 /* ---------- Detalle de la obra: en grande, con zoom y flechas ---------- */
-.visor{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(17,17,18,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);color:var(--papel);overflow:hidden;--vpW:clamp(360px,31vw,440px)}
-.visor::backdrop{background:none}
-.visor[open]{animation:aparece .28s ease}
+.visor{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--papel);overflow:hidden;--vpW:clamp(360px,31vw,440px)}
+.visor::backdrop{background:rgba(17,17,18,.5);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+/* se abre como el carrito: el fondo se oscurece, la ilustración viaja desde su lugar en la caja y la ficha entra; al cerrar, todo vuelve por donde vino */
+.visor[open]::backdrop{animation:caFunde .42s ease}
+.visor[open] .visor-pie{animation:caEntra var(--t3) var(--llega)}
+.visor[open] .visor-pie>*{animation:caSube var(--t3) var(--llega) backwards}
+.visor[open] .visor-pie>:nth-child(2){animation-delay:.05s}.visor[open] .visor-pie>:nth-child(3){animation-delay:.09s}.visor[open] .visor-pie>:nth-child(n+4){animation-delay:.13s}
+.visor[open] :is(.visor-n,.visor-pista,.visor-flecha,.visor-cerrar){animation:caFunde var(--t2) ease .2s backwards}
+.visor.sale::backdrop{animation:sinFondo .36s ease forwards}
+.visor.sale .visor-pie{animation:caSale .36s var(--sale) forwards}
+.visor.sale .visor-pie>*{animation:none}
+.visor.sale :is(.visor-n,.visor-pista,.visor-flecha,.visor-cerrar){animation:sinFondo .18s ease forwards}
+.visor.vuela .visor-escena{overflow:visible}
 .visor-escena{position:absolute;inset:64px calc(var(--vpW) + clamp(66px,6vw,96px)) 44px clamp(66px,6vw,96px);display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
-.visor-escena img{max-width:100%;max-height:100%;min-width:0;min-height:0;width:auto;height:auto;object-fit:contain;cursor:zoom-in;transform-origin:0 0;transition:transform .36s cubic-bezier(.2,.8,.2,1);user-select:none;-webkit-user-drag:none;box-shadow:0 30px 70px -30px #000}
+.visor-escena img{max-width:100%;max-height:100%;min-width:0;min-height:0;width:auto;height:auto;object-fit:contain;cursor:zoom-in;transform-origin:0 0;transition:transform var(--t2) var(--llega);user-select:none;-webkit-user-drag:none;box-shadow:0 30px 70px -30px #000}
 .visor.zoom .visor-escena img{cursor:zoom-out}
 .visor.arrastra .visor-escena img{transition:none}
+.visor-escena .fantasma{position:absolute;max-width:none;max-height:none;pointer-events:none;transition:none}
 .visor-n{position:absolute;top:24px;left:clamp(16px,2.4vw,34px);font:800 12px/1 var(--texto);letter-spacing:.22em;color:var(--claro)}
 .visor-pista{position:absolute;top:24px;left:calc((100% - var(--vpW)) / 2);translate:-50% 0;margin:0;font-size:12.5px;color:var(--claro);white-space:nowrap}
 .visor-cerrar{position:absolute;top:18px;right:18px;z-index:3}
-.visor-flecha{position:absolute;top:50%;translate:0 -50%;z-index:2;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:rgba(74,74,78,.9);color:var(--papel);transition:background-color .15s,color .15s,scale .15s}
+.visor-flecha{position:absolute;top:50%;translate:0 -50%;z-index:2;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:rgba(74,74,78,.9);color:var(--papel);transition:background-color var(--t1) var(--llega),color var(--t1) var(--llega),scale var(--t1) var(--llega)}
 .visor-flecha:hover{background:var(--acento);color:var(--negro)}
 .visor-flecha:active{scale:.92}
 .visor-flecha svg{width:22px;height:22px}
 .visor-flecha.ant{left:clamp(8px,1vw,20px)}.visor-flecha.sig{right:calc(var(--vpW) + clamp(8px,1vw,20px))}
 /* la ficha de la obra: qué es, cómo la quieres, qué recibes, cuánto cuesta y, al pie, los términos */
-.visor-pie{position:absolute;top:0;right:0;bottom:0;width:var(--vpW);display:flex;flex-direction:column;background:#1D1D1F;border-left:1px solid var(--linea);overflow-y:auto;overscroll-behavior:contain;--vpP:clamp(22px,2vw,30px)}
+.visor-pie{position:absolute;top:0;right:0;bottom:0;width:var(--vpW);display:flex;flex-direction:column;background:#1D1D1F;border-left:1px solid var(--linea);overflow:hidden auto;overscroll-behavior:contain;--vpP:clamp(22px,2vw,30px)}
 .visor-pie>*{flex:none;padding:20px var(--vpP);border-top:1px solid var(--linea)}
 .visor-pie>[hidden]{display:none}
 .vp-cab{border-top:0!important;padding-top:26px!important;position:sticky;top:0;z-index:2;background:#1D1D1F;box-shadow:0 1px 0 var(--linea)}
@@ -213,12 +228,15 @@ html.no3d .ilustraciones{display:grid;background:#1C1C1D;color:var(--papel)}
 .vgrupo>span,.vp-pre>span{font-size:13.5px;color:#A9ABAD}
 .vp-datos dt{font-size:12.5px;color:#B4B6B8}
 .vseg{display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(242,240,235,.08)}
-.vseg button{min-height:38px;min-width:58px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--claro);transition:background-color .15s,color .15s}
-.vseg button[aria-checked="true"]{background:var(--papel);color:var(--negro)}
+.vseg{position:relative}
+.vseg::before{content:"";position:absolute;inset:3px auto 3px 3px;width:calc(50% - 5px);border-radius:999px;background:var(--papel);transition:translate var(--t2) var(--pasa)}   /* se desliza como la burbuja del menú */
+.vseg[data-sel="A3"]::before{translate:calc(100% + 4px) 0}
+.vseg button{flex:1 1 0;min-height:38px;min-width:58px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;color:var(--claro);transition:background-color var(--t1) var(--llega),color var(--t1) var(--llega)}
+.vseg button[aria-checked="true"]{color:var(--negro)}
 .vseg button:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
 .vrad{display:flex;gap:20px}
-.vrad button{display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px;font-weight:600;color:var(--claro);transition:color .15s}
-.vrad button::before{content:"";width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px #A9ABAD;transition:box-shadow .2s}
+.vrad button{display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px;font-weight:600;color:var(--claro);transition:color var(--t1) var(--llega)}
+.vrad button::before{content:"";width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px #A9ABAD;transition:box-shadow var(--t1) var(--llega)}
 .vrad button:hover::before{box-shadow:inset 0 0 0 2px var(--papel)}
 .vrad button[aria-checked="true"]{color:var(--papel)}
 .vrad button[aria-checked="true"]::before{box-shadow:inset 0 0 0 6px var(--acento)}
@@ -232,20 +250,36 @@ html.no3d .ilustraciones{display:grid;background:#1C1C1D;color:var(--papel)}
 .vp-compra{display:grid;gap:14px;background:#1D1D1F}
 .vp-pre{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
 .vp-pre b{font:600 30px/1 var(--titulo);white-space:nowrap}
+.vp-pre i{font-style:normal}
 .vp-pre small{font:600 .5em/1 var(--texto);color:var(--claro)}
 .vnota{display:flex;gap:7px;margin:-4px 0 0;font-size:12.5px;line-height:1.45;color:#A9ABAD}
 .vnota[hidden]{display:none}
 .vnota svg{width:15px;height:15px;flex:none;margin-top:1.5px}
-.visor-pie .accion{min-height:50px;padding:0 24px;border-radius:999px;background:var(--acento);color:var(--negro);font-weight:800;font-size:15px;transition:background-color .15s,color .15s}
+.visor-pie .accion{min-height:50px;padding:0 24px;border-radius:999px;background:var(--acento);color:var(--negro);font-weight:800;font-size:15px;transition:background-color var(--t2) var(--llega),color var(--t2) var(--llega),box-shadow var(--t2) var(--llega),scale var(--t1) var(--llega)}
+.visor-pie .accion{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.visor-pie .accion .ico{flex:none;width:19px;height:19px}
 .visor-pie .accion:hover{background:var(--papel)}
 .visor-pie .accion.en-carrito{background:var(--papel)}
 .visor-pie .accion.consultar{background:transparent;color:var(--papel);box-shadow:inset 0 0 0 2px var(--papel)}
 .visor-pie .accion.consultar:hover{background:var(--papel);color:var(--negro)}
-/* términos: siempre a la vista; en celular se despliegan hacia arriba, como apunta la flecha */
-.vp-ter h3{margin:0;font:inherit}
-.vp-ter h3 button{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:14.5px;font-weight:600;color:var(--papel);text-align:left;cursor:default}
-.vp-ter svg{display:none}
-.vp-ter ol{display:grid;gap:10px;margin:0;padding:12px 0 6px;list-style:none;counter-reset:te}
+/* cómo comprar y términos: desplegables en todos los tamaños. La flecha apunta hacia donde se abre: abajo en la ficha lateral, arriba en la de tablet y celular */
+.vp-pl{padding-block:0!important}
+.vp-pl h3{margin:0;font:inherit}
+.vp-pl h3 button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;font-size:14.5px;font-weight:600;color:var(--papel);text-align:left}
+.vp-pl h3 button:focus-visible{outline:2px solid var(--acento);outline-offset:-2px;border-radius:8px}
+.vp-pl svg{flex:none;width:18px;height:18px;color:var(--claro);rotate:180deg;transition:rotate var(--t3) var(--pasa),color var(--t1) var(--llega)}
+.vp-pl.abre svg{rotate:0deg}
+.vp-pl h3 button:hover svg{color:var(--acento)}
+.vp-tc{height:0;overflow:hidden;visibility:hidden}
+.vp-pl.abre .vp-tc{height:auto}
+.vp-pl.abre .vp-tc,.vp-pl.mueve .vp-tc{visibility:visible}
+.vp-pl .vp-tc>ol{padding:2px 0 22px;opacity:0;transition:opacity var(--t2) var(--llega)}
+.vp-pl.abre .vp-tc>ol{opacity:1;transition:opacity var(--t2) var(--llega) .08s}
+.vp-com ol{display:grid;gap:10px;margin:0;list-style:none;counter-reset:paso}
+.vp-com li{position:relative;padding-left:24px;font-size:13px;line-height:1.5;color:var(--claro);counter-increment:paso}
+.vp-com li::before{content:counter(paso) ".";position:absolute;left:0;font-weight:700;color:var(--acento)}
+.vp-com b{display:block;font-weight:600;color:var(--papel)}
+.vp-ter ol{display:grid;gap:10px;margin:0;list-style:none;counter-reset:te}
 .vp-ter li{position:relative;padding-left:24px;font-size:13px;line-height:1.5;color:var(--claro);counter-increment:te}
 .vp-ter li::before{content:counter(te) ".";position:absolute;left:0;font-weight:700;color:var(--acento)}
 
@@ -261,7 +295,17 @@ select.zona.campo option{color:#1C1C1D;background:#F2F0EB}
 .zona.campo.falta::placeholder{color:#ff9db1}
 .zona.opcion[aria-pressed="true"]{box-shadow:0 0 0 2px #E68AA1;background:rgba(230,138,161,.16)}
 html.en-com .com-fijo{opacity:0;pointer-events:none;translate:0 14px}
-.com-fijo{transition:translate .25s,box-shadow .2s,opacity .25s}
+.com-fijo{transition:translate var(--t2) var(--llega),box-shadow var(--t2) var(--llega),opacity var(--t2) var(--llega),scale var(--t1) var(--llega)}
+/* al terminar la carga, el menú baja y el botón sube mientras la caja llega */
+html:not(.cargando) .cab{animation:cabEntra .9s var(--llega) .3s backwards}
+html:not(.cargando) .com-fijo{animation:botEntra .9s var(--llega) .42s backwards}
+@keyframes cabEntra{from{translate:0 -96px}}
+@keyframes botEntra{from{translate:0 110px}}
+/* todo lo que se toca responde igual: cede un poco */
+.chip,.pc-enviar{transition:scale var(--t1) var(--llega),background-color var(--t1) var(--llega),color var(--t1) var(--llega)}
+.btn:active,.accion:active,.chip:active,.com-fijo:active,.cerrar:active,.pc-enviar:active{scale:.96}
+/* cambio de idioma: la página pasa de un texto al otro fundiéndose */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.34s;animation-timing-function:ease}
 /* ---------- (estilos que venían del modal, aún usados por las tarjetas y el formulario) ---------- */
 .modal{position:fixed;inset:0 0 0 auto;width:min(620px,100vw);height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#1D1D1F;color:var(--papel);overflow:auto;overscroll-behavior:contain}
 .modal[open]{animation:entra .45s cubic-bezier(.2,.9,.25,1)}
@@ -282,7 +326,7 @@ html.en-com .com-fijo{opacity:0;pointer-events:none;translate:0 14px}
 .h-medio{margin:0 0 8px;font:500 clamp(30px,3.6vw,46px)/1 var(--titulo);letter-spacing:-.03em}
 .sub{margin:0 0 28px;color:var(--gris);font-size:15px}
 .categorias{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.cat{position:relative;display:flex;flex-direction:column;gap:10px;padding:26px 24px 22px;border-radius:18px;background:var(--superficie);box-shadow:0 0 0 1px var(--linea);text-align:left;transition:transform .25s,box-shadow .25s}
+.cat{position:relative;display:flex;flex-direction:column;gap:10px;padding:26px 24px 22px;border-radius:18px;background:var(--superficie);box-shadow:0 0 0 1px var(--linea);text-align:left;transition:transform var(--t2) var(--llega),box-shadow var(--t2) var(--llega)}
 .cat:hover{transform:translateY(-3px)}
 .cat[aria-pressed="true"]{box-shadow:0 0 0 2px var(--acento),0 24px 50px -24px rgba(214,113,140,.6)}
 .cat.fuerte{background:linear-gradient(160deg,rgba(214,113,140,.2),var(--superficie) 55%)}
@@ -307,7 +351,7 @@ html.en-com .com-fijo{opacity:0;pointer-events:none;translate:0 14px}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 fieldset.campo{border:0;margin:0 0 16px;padding:0}
 .tipos{display:flex;flex-wrap:wrap;gap:8px}
-.tipos label{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;background:rgba(242,240,235,.07);font-weight:700;color:var(--papel);cursor:pointer;transition:background-color .15s,color .15s}
+.tipos label{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;background:rgba(242,240,235,.07);font-weight:700;color:var(--papel);cursor:pointer;transition:background-color var(--t1) var(--llega),color var(--t1) var(--llega)}
 .tipos input{position:absolute;opacity:0;pointer-events:none}
 .tipos label:has(input:checked){background:var(--acento);color:var(--negro)}
 .tipos label:has(input:focus-visible){outline:2px solid var(--acento);outline-offset:2px}
@@ -323,7 +367,7 @@ fieldset.campo{border:0;margin:0 0 16px;padding:0}
 
 
 /* ---------- Botones: solo cambian de color ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:11px 24px;border-radius:999px;background:var(--acento);color:var(--negro);font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap;transition:background-color .15s,color .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:11px 24px;border-radius:999px;background:var(--acento);color:var(--negro);font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap;transition:background-color var(--t1) var(--llega),color var(--t1) var(--llega),scale var(--t1) var(--llega)}
 .btn:hover{background:var(--papel);color:var(--negro)}
 .btn.linea{background:rgba(242,240,235,.08);color:var(--papel)}
 .btn.linea:hover{background:var(--papel);color:var(--negro)}
@@ -332,27 +376,35 @@ fieldset.campo{border:0;margin:0 0 16px;padding:0}
 
 
 /* ---------- Carrito ---------- */
-#carrito{position:fixed;inset:0 0 0 auto;width:min(420px,100vw);height:100%;max-height:none;margin:0;padding:0;border:0;border-left:1px solid var(--linea);background:#1D1D1F;color:var(--papel);display:none;flex-direction:column}
-#carrito[open]{display:flex;animation:caEntra .52s cubic-bezier(.22,1,.36,1)}
-#carrito[open]::backdrop{animation:caFunde .45s ease}
-#carrito[open] > *{animation:caSube .5s cubic-bezier(.22,1,.36,1) both}
-#carrito[open] > :nth-child(2){animation-delay:.06s}#carrito[open] > :nth-child(3){animation-delay:.1s}#carrito[open] > :nth-child(4){animation-delay:.14s}
-#carrito.sale{animation:caSale .36s cubic-bezier(.55,0,.8,.3) forwards}
-#carrito.sale::backdrop{animation:caFunde .36s ease reverse forwards}
+#carrito{position:fixed;inset:0 0 0 auto;width:min(420px,100vw);height:100%;max-height:none;margin:0;padding:0;border:0;border-left:1px solid var(--linea);background:#1D1D1F;color:var(--papel);overflow:hidden auto;display:none;flex-direction:column}
+#carrito[open]{display:flex;animation:caEntra var(--t3) var(--llega)}
+#carrito[open]::backdrop{animation:caFunde .42s ease}
+#carrito[open] > :not(.toast){animation:caSube var(--t3) var(--llega) backwards}
+#carrito[open] > :nth-child(2){animation-delay:.05s}#carrito[open] > :nth-child(3){animation-delay:.09s}
+#carrito.sale{animation:caSale .36s var(--sale) forwards}
+#carrito.sale::backdrop,.pago-d.sale::backdrop,.term-d.sale::backdrop{animation:sinFondo .36s ease forwards}
 #carrito.sale > *{animation:none}
-@keyframes caEntra{from{transform:translateX(100%)}to{transform:none}}
-@keyframes caSale{from{transform:none}to{transform:translateX(100%)}}
-@keyframes caFunde{from{opacity:0}to{opacity:1}}
-@keyframes caSube{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#carrito[open],#carrito[open]::backdrop,#carrito[open] > *,#carrito.sale,#carrito.sale::backdrop{animation:none}}
+/* las ventanas (pago y términos) suben y se posan; al cerrar, bajan y se van */
+.pago-d[open],.term-d[open]{animation:venEntra var(--t3) var(--llega)}
+.pago-d[open]::backdrop,.term-d[open]::backdrop{animation:caFunde .42s ease}
+.pago-d.sale,.term-d.sale{animation:venSale .3s var(--sale) forwards}
+@keyframes caEntra{from{transform:translateX(100%)}}
+@keyframes caSale{to{transform:translateX(100%)}}
+@keyframes caSube{from{opacity:0;transform:translateX(28px)}}
+@keyframes hojaEntra{from{transform:translateY(100%)}}
+@keyframes hojaSale{to{transform:translateY(100%)}}
+@keyframes hojaSube{from{opacity:0;transform:translateY(20px)}}
+@keyframes venEntra{from{opacity:0;transform:translateY(28px)}}
+@keyframes venSale{to{opacity:0;transform:translateY(16px)}}
+@keyframes caFunde{from{opacity:0}}
+@keyframes sinFondo{to{opacity:0}}
 #carrito::backdrop{background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-@keyframes entra{from{transform:translateX(100%)}}
 .ca-cab{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--linea)}
 .ca-cab h2{margin:0;font:500 28px/1 var(--titulo);letter-spacing:-.02em}
-.cerrar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;transition:background-color .15s,color .15s}
+.cerrar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;transition:background-color var(--t1) var(--llega),color var(--t1) var(--llega)}
 .cerrar:hover{background:var(--papel);color:var(--negro)}
 .cerrar svg{width:20px;height:20px}
-.ca-cuerpo{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.ca-cuerpo{flex:1 1 0;min-height:0;overflow:hidden auto;overscroll-behavior:contain}
 .ca-lista{list-style:none;margin:0;padding:4px 20px;font-size:14px}
 .ca-lista li:last-child{border-bottom:0}
 .ca-cuerpo .ca-envio,.ca-cuerpo .ca-datos{padding:14px 20px;border-top:1px solid var(--linea)}
@@ -374,12 +426,7 @@ fieldset.campo{border:0;margin:0 0 16px;padding:0}
 .ca-envio input{width:100%;min-height:46px;padding:10px 14px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:rgba(255,255,255,.06);color:inherit;font:400 16px/1.2 var(--texto)}
 .ca-envio input:focus-visible{outline:2px solid #E68AA1;outline-offset:1px}
 /* las instrucciones de compra: siempre a la vista, con o sin ilustraciones */
-.ca-pasos{flex:none;padding:16px 20px;border-top:1px solid var(--linea);background:#252527}
-.ca-pasos h3{margin:0 0 10px;font:600 14.5px/1.25 var(--texto);color:var(--papel)}
-.ca-pasos ol{display:grid;gap:8px;margin:0;padding:0;list-style:none;counter-reset:paso}
-.ca-pasos li{position:relative;padding-left:22px;font-size:12.5px;line-height:1.45;color:var(--claro);counter-increment:paso}
-.ca-pasos li::before{content:counter(paso) ".";position:absolute;left:0;top:0;font-weight:700;color:var(--acento)}
-.ca-pasos b{display:block;font-weight:600;font-size:13px;color:var(--papel)}
+
 .ca-pie{flex:none;padding:16px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--linea);background:#1D1D1F;display:grid;gap:12px}
 .ca-pie[hidden]{display:none}
 .ca-datos{display:grid;gap:10px}
@@ -387,6 +434,7 @@ fieldset.campo{border:0;margin:0 0 16px;padding:0}
 .ca-datos span{display:block;margin-bottom:5px;font-size:12.5px;opacity:.8}
 .ca-datos input{width:100%;min-height:46px;padding:10px 14px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:rgba(255,255,255,.06);color:inherit;font:400 16px/1.2 inherit;font-family:inherit}
 .ca-datos input:focus-visible{outline:2px solid #E68AA1;outline-offset:1px}
+.ca-envio input,.ca-datos input{transition:border-color var(--t1) var(--llega)}
 .ca-envio input.falta,.ca-datos input.falta{border-color:#FF8FA6}
 .pago-d{width:min(420px,calc(100% - 32px));padding:30px 26px 26px;border:1px solid var(--linea);border-radius:24px;background:#1D1D1F;color:var(--papel);text-align:center}
 .pago-d::backdrop{background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -397,7 +445,7 @@ fieldset.campo{border:0;margin:0 0 16px;padding:0}
 .pago-d .acts{justify-content:center}
 .pago-d .btn[hidden]{display:none}
 /* con los datos de pago abiertos o en pantallas bajas, el carrito se desplaza completo y el total queda fijo abajo */
-#carrito:has(#caDatos:not([hidden])){overflow-y:auto}
+#carrito:has(#caDatos:not([hidden])){overflow:hidden auto}
 #carrito:has(#caDatos:not([hidden])) .ca-cuerpo{flex:1 0 auto;overflow:visible}
 #carrito:has(#caDatos:not([hidden])) .ca-pie{position:sticky;bottom:0;z-index:1}
 @media (max-height:700px){ #carrito{overflow-y:auto} #carrito .ca-cuerpo{flex:1 0 auto;overflow:visible} #carrito .ca-pie{position:sticky;bottom:0;z-index:1} }
@@ -427,10 +475,10 @@ fieldset.campo{border:0;margin:0 0 16px;padding:0}
 .ca-total b{font:500 24px/1 var(--titulo)}
 .ca-pie .acts .btn{flex:1 1 auto}
 .trust{margin:0;font-size:12px;color:var(--gris)}
-.toast{position:fixed;left:50%;bottom:24px;z-index:200;transform:translateX(-50%);max-width:min(440px,calc(100vw - 32px));padding:12px 18px;border-radius:12px;background:var(--papel);color:var(--negro);font-size:14px;font-weight:700;box-shadow:0 14px 30px -12px rgba(0,0,0,.8)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:200;translate:-50% 0;max-width:min(440px,calc(100vw - 32px));padding:12px 18px;border-radius:12px;background:var(--papel);color:var(--negro);font-size:14px;font-weight:700;box-shadow:0 14px 30px -12px rgba(0,0,0,.8)}
 
 
-.cerrar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--papel);transition:background-color .15s,color .15s}
+.cerrar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--papel);transition:background-color var(--t1) var(--llega),color var(--t1) var(--llega),scale var(--t1) var(--llega)}
 .cerrar:hover{background:var(--papel);color:var(--negro)}
 .cerrar svg{width:20px;height:20px}
 
@@ -441,6 +489,8 @@ fieldset.campo{border:0;margin:0 0 16px;padding:0}
   .visor-flecha{top:calc((100% - var(--pieH, 320px)) / 2 + 24px)}
   .visor-flecha.sig{right:16px}.visor-flecha.ant{left:16px}
   .visor-cerrar{top:12px;right:14px;background:rgba(74,74,78,.9)}
+  .visor[open] .visor-pie{animation-name:hojaEntra}.visor.sale .visor-pie{animation-name:hojaSale}
+  .visor[open] .visor-pie>*{animation-name:hojaSube}.visor.sale .visor-pie>*{animation-name:none}
   .visor-pie{top:auto;left:0;right:0;width:auto;max-width:720px;max-height:56dvh;z-index:3;margin-inline:auto;border:1px solid var(--linea);border-bottom:0;border-radius:24px 24px 0 0;--vpP:clamp(18px,4vw,28px)}
   .visor-pie>*{padding-block:14px}
   .vp-cab{padding-top:20px!important;position:static}
@@ -452,30 +502,24 @@ fieldset.campo{border:0;margin:0 0 16px;padding:0}
   .vp-compra{position:sticky;bottom:0;z-index:1;grid-template-columns:auto 1fr;align-items:center;gap:8px 18px}
   .vp-pre{display:block}.vp-pre>span{display:none}
   .vp-pre b{font-size:26px}
+  .vp-pre i{display:block;margin-bottom:3px;font:600 12px/1 var(--texto);color:#A9ABAD}
   .vnota{grid-column:1/-1;grid-row:2;margin:0}
+  .visor-pie.con-ter{max-height:88dvh}
+  .vp-pl h3 button{min-height:48px}
+  .vp-pl svg{rotate:0deg}.vp-pl.abre svg{rotate:180deg}
 }
 @media (min-width:761px) and (max-width:1024px) and (orientation:portrait){
   .visor-pie{display:grid;grid-template-columns:1fr 1fr;align-content:start}
-  .vp-cab,.vp-compra,.vp-ter{grid-column:1/-1}
+  .vp-cab,.vp-compra,.vp-pl{grid-column:1/-1}
   .vp-opc{padding-right:0!important;align-content:center}.vp-datos[class]{margin-top:14px;align-content:center}
   .vp-ter ol{display:block;columns:2;column-gap:28px}
   .vp-ter li{break-inside:avoid;margin-bottom:9px;font-size:12.5px}
 }
 @media (max-width:760px){
-  .visor-pie{max-height:66dvh}
-  .visor-pie.con-ter{max-height:88dvh}
+  .visor-pie{max-height:70dvh}
   .vp-compra{padding-block:12px}
+  .visor-pie .accion{padding:0 14px}
   .vp-opc{gap:4px}
-  .vp-ter{padding-block:0!important}
-  .vp-ter h3 button{min-height:52px;cursor:pointer}
-  .vp-ter h3 button:focus-visible{outline:2px solid var(--acento);outline-offset:-2px;border-radius:8px}
-  .vp-ter svg{display:block;width:18px;height:18px;transition:rotate .48s cubic-bezier(.65,0,.35,1)}
-  .vp-ter.abre svg{rotate:180deg}
-  .vp-tc{height:0;overflow:hidden;visibility:hidden}
-  .vp-ter.abre .vp-tc{height:auto}
-  .vp-ter.abre .vp-tc,.vp-ter.mueve .vp-tc{visibility:visible}
-  .vp-ter ol{padding:4px 0 22px;opacity:0;transition:opacity .3s}
-  .vp-ter.abre ol{opacity:1;transition:opacity .4s .08s}
   .visor-escena{inset:58px 54px calc(var(--pieH, 420px) + 12px)}
   .visor-pista{display:none}
   .visor-flecha{width:40px;height:40px}
@@ -499,6 +543,7 @@ footer::before{content:"";position:absolute;inset:0;opacity:.22;background-image
   .cab .der{gap:5px;font-size:11px}
   .cab .der .chip{padding:9px 9px}
   .ca-btn .ocultar{display:none}
+  .ca-btn .ca-n{position:absolute;top:-5px;right:-5px}   /* sobre el botón: el menú no cambia de ancho al agregar una obra */
   .texto-top{font-size:13px;top:80px}
   .repisas{top:178px;gap:8px}
   .ficha-esq{display:none}
@@ -507,7 +552,7 @@ footer::before{content:"";position:absolute;inset:0;opacity:.22;background-image
   .com-fijo{left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));justify-content:center;padding:17px 20px;font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){
-  *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+  *,*::before,*::after,::backdrop{transition-duration:.01ms!important;transition-delay:0s!important;animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}
 }
 
 /* ---------- Comisiones (r32): la caja abre su fondo, caen tres marcos vacíos y entra el formulario de derecha a izquierda ---------- */
@@ -526,7 +571,7 @@ footer::before{content:"";position:absolute;inset:0;opacity:.22;background-image
 .carr-puntos{position:fixed;z-index:3;left:0;top:0;display:flex;gap:2px;translate:-50% 0;visibility:hidden;opacity:0}
 .carr-puntos.ver{visibility:visible}
 .carr-puntos button{display:grid;place-items:center;width:28px;height:24px;padding:0;border:0;background:none;cursor:pointer}
-.carr-puntos button::before{content:"";width:8px;height:8px;border-radius:999px;background:rgba(28,28,29,.28);transition:width .2s,background-color .2s}
+.carr-puntos button::before{content:"";width:8px;height:8px;border-radius:999px;background:rgba(28,28,29,.28);transition:width var(--t1) var(--llega),background-color var(--t1) var(--llega)}
 .carr-puntos button[aria-current="true"]::before{width:22px;background:#C6647E}
 .carr-puntos button:focus-visible{outline:2px solid #C6647E;outline-offset:1px;border-radius:6px}
 /* r36: el título y los pasos de comisiones, con las mismas proporciones que "Ilustraciones" impreso en la caja */
@@ -610,7 +655,7 @@ html.tactil .pf-hoja{box-shadow:inset 0 0 18px rgba(110,88,58,.14)}
 .pf-pasos li::before{content:counter(r) ".";min-width:1.1em;font-weight:600;color:#C6647E}
 .pf-pasos b{display:block;color:#1C1C1D;font-weight:600}
 .pf-fichas{display:grid;grid-template-columns:repeat(var(--fc,3),1fr);gap:var(--fg,30px);align-items:stretch}
-.pf-ficha{position:relative;display:flex;flex-direction:column;margin:0;padding:0;border:2.5px solid #1C1C1D;background:rgba(255,255,255,.32);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:opacity .25s}
+.pf-ficha{position:relative;display:flex;flex-direction:column;margin:0;padding:0;border:2.5px solid #1C1C1D;background:rgba(255,255,255,.32);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:opacity var(--t2) var(--llega)}
 .pf-ficha:focus-visible{outline:3px solid #C6647E;outline-offset:6px}
 .pf-banda{position:relative;display:block;padding:12px 16px 11px;background:#1C1C1D;color:#F3F1EC}
 .pf-num{display:block;font:600 11px/1 var(--texto);letter-spacing:.08em;opacity:.85}
@@ -622,7 +667,7 @@ html.tactil .pf-hoja{box-shadow:inset 0 0 18px rgba(110,88,58,.14)}
 .pf-l::before{content:"";position:absolute;left:1px;top:.5em;width:.45em;height:.45em;background:#C6647E}
 .pf-talon{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px 13px;border-top:2px dashed #1C1C1D}
 .pf-pr{font:900 calc(var(--fn) * .58)/1 var(--cond);text-transform:uppercase;white-space:nowrap}
-.pf-el{padding:8px 14px;border:2px solid #1C1C1D;border-radius:99px;font:900 13px/1 var(--cond);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;transition:background-color .2s,color .2s}
+.pf-el{padding:8px 14px;border:2px solid #1C1C1D;border-radius:99px;font:900 13px/1 var(--cond);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;transition:background-color var(--t1) var(--llega),color var(--t1) var(--llega)}
 .pf-si{display:none}
 .pf-ficha[aria-pressed="true"] .pf-no{display:none}
 .pf-ficha[aria-pressed="true"] .pf-si{display:inline}
@@ -648,7 +693,7 @@ html.tactil .pf-hoja{box-shadow:inset 0 0 18px rgba(110,88,58,.14)}
 .pf-hoja>.pf-cur{position:absolute;z-index:0;right:-5%;top:-2.5%;width:clamp(140px,24%,300px);opacity:.28;rotate:-16deg;pointer-events:none;user-select:none}
 .pf-tit{white-space:nowrap}
 /* las fichas: borde de marcador hecho a mano; se eligen tocándolas */
-.pf-ficha{border:0;background:rgba(255,253,247,.42);rotate:var(--rot,0deg);transition:opacity .25s,translate .2s}
+.pf-ficha{border:0;background:rgba(255,253,247,.42);rotate:var(--rot,0deg);transition:opacity var(--t2) var(--llega),translate var(--t1) var(--llega)}
 @media (hover:hover){ .pf-ficha:hover{translate:0 -3px} }
 .pf-ficha[aria-pressed="true"]::before,.pf-ficha[aria-pressed="true"]::after{display:none}
 .pf-borde,.pf-sel{position:absolute;pointer-events:none;overflow:visible}
@@ -684,7 +729,7 @@ html.tactil .pf-hoja{box-shadow:inset 0 0 18px rgba(110,88,58,.14)}
 .pf-puntos{display:flex;justify-content:center;margin:14px 0 0}
 .pf-puntos[hidden]{display:none}
 .pf-puntos button{width:26px;height:32px;display:grid;place-items:center}
-.pf-puntos button::before{content:"";width:7px;height:7px;border-radius:50%;background:rgba(28,28,29,.2);transition:background-color .25s,scale .25s}
+.pf-puntos button::before{content:"";width:7px;height:7px;border-radius:50%;background:rgba(28,28,29,.2);transition:background-color var(--t2) var(--llega),scale var(--t2) var(--llega)}
 .pf-puntos button.on::before{background:#C6647E}
 .pf-puntos button:hover::before{scale:1.3}
 .pf-puntos button:focus-visible{outline:2px solid #C6647E;outline-offset:-2px;border-radius:8px}
@@ -694,7 +739,7 @@ html.tactil .pf-hoja{box-shadow:inset 0 0 18px rgba(110,88,58,.14)}
 .papel-com:not(.pf-cel) .pf-ter{max-width:min(860px,100%);margin-left:auto;margin-right:auto}
 .pf-ter ol{margin:0;padding:0;list-style:none;counter-reset:te}
 .pf-ter li{position:relative;margin:0 0 10px;padding-left:24px;font:400 14px/1.5 var(--texto);color:#46464a;counter-increment:te}
-.pf-ter a,.vp-ter a,.term-d li a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:#C6647E;text-decoration-thickness:1.5px;text-underline-offset:3px;transition:color .15s}
+.pf-ter a,.vp-ter a,.term-d li a{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:#C6647E;text-decoration-thickness:1.5px;text-underline-offset:3px;transition:color var(--t1) var(--llega)}
 .pf-ter a:hover{color:#A9425E}.vp-ter a:hover,.term-d li a:hover{color:#E79BB0}
 .pf-ter a:focus-visible,.vp-ter a:focus-visible,.term-d li a:focus-visible{outline:2px solid #C6647E;outline-offset:3px;border-radius:4px}
 .pf-ter li::before{content:counter(te) ".";position:absolute;left:0;top:0;font-weight:600;color:#C6647E}
@@ -754,7 +799,7 @@ html.com-cerradas .papel-com .panel-com{text-align:center}
 .f-fmt .vrad button[aria-checked="true"]::before{box-shadow:inset 0 0 0 6px #C6647E}
 .f-for .pc-chips{flex-wrap:nowrap;gap:16px}
 .papel-com .f-for .pc-chip[data-v]{display:flex;align-items:center;gap:8px;min-height:46px;padding:0;border:0;background:none;color:#1C1C1D;white-space:nowrap}
-.f-for .pc-chip b{display:grid;place-items:center;min-width:50px;min-height:36px;border:1.6px solid #1C1C1D;border-radius:18px 14px 17px 15px/15px 18px 14px 17px;font-size:14px;transition:background-color .15s,color .15s}
+.f-for .pc-chip b{display:grid;place-items:center;min-width:50px;min-height:36px;border:1.6px solid #1C1C1D;border-radius:18px 14px 17px 15px/15px 18px 14px 17px;font-size:14px;transition:background-color var(--t1) var(--llega),color var(--t1) var(--llega)}
 .f-for .pc-chip small{font-size:13px;font-weight:500;color:#5d5e62}
 .f-for .pc-chip:hover b{background:rgba(28,28,29,.08)}
 .f-for .pc-chip[aria-pressed="true"] b{background:#1C1C1D;color:#F2F0EB}
@@ -940,7 +985,6 @@ window.CARGA = (() => {
     </form>
     <label class="ca-envio" id="caEnvioL" hidden><span data-t="ca_envio">¿A dónde lo enviamos?</span><input id="caEnvio" autocomplete="street-address" data-t-ph="ca_envio_ph" placeholder="Ciudad y dirección"></label>
   </div>
-  <section class="ca-pasos" id="caPasos"></section>
   <div class="ca-pie" id="caPie">
     <div class="ca-cuentas" id="caCuentas" hidden></div>
     <p class="ca-total"><span id="caTotalL">Total</span><b id="caTotal">$0</b></p>
@@ -966,7 +1010,8 @@ window.CARGA = (() => {
     </div>
     <dl class="vp-datos" id="vDatos"></dl>
     <div class="vp-compra"><p class="vp-pre" style="margin:0"><span data-t="v_precio">Precio</span><b id="vPrecio"></b></p><p class="vnota" id="vNota"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.6v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.25" fill="currentColor"/></svg><span></span></p><button class="accion" type="button" id="vAccion"></button></div>
-    <section class="vp-ter" id="vTer"><h3><button type="button" id="vTerB" aria-controls="vTerC"><span data-t="term_t">Términos y condiciones</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></h3><div class="vp-tc" id="vTerC"><ol id="vTerL"></ol></div></section>
+    <section class="vp-pl vp-com" id="vCom"><h3><button type="button" id="vComB" aria-controls="vComC"><span data-t="k_compra">Cómo comprar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></h3><div class="vp-tc" id="vComC"><ol id="vComL"></ol></div></section>
+    <section class="vp-pl vp-ter" id="vTer"><h3><button type="button" id="vTerB" aria-controls="vTerC"><span data-t="term_t">Términos y condiciones</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button></h3><div class="vp-tc" id="vTerC"><ol id="vTerL"></ol></div></section>
   </div>
 </dialog>
 
@@ -1026,7 +1071,7 @@ es:{doc:"Agrio Art · Ilustraciones", secciones:"Secciones", nav_ini:"Inicio", v
  btn_ig:"Ver Instagram", btn_wa:"Escribir por WhatsApp", pie_diseno:"Diseñado por",
  ca_t:"Carrito", ca_cerrar:"Cerrar el carrito", ca_abrir:"Abrir el carrito", ca_total:"Total", ca_pagar:"Pagar", ca_pausa:"Por ahora las compras están en pausa.", pg_nombre:"Tu nombre", pg_correo:"Tu correo", pg_wa:"WhatsApp (opcional)", pg_falta:"Revisa los datos marcados.", pg_agot:"Una de las ilustraciones ya no está disponible.", pg_error:"No se pudo completar. Intenta de nuevo o escríbeme por WhatsApp.",
  pg_t0:"Confirmando tu pago…", pg_s0:"Puede tardar unos segundos. No cierres esta página.", pg_t1:"¡Pago recibido!", pg_s1:"Gracias por tu compra. Te escribo para coordinar la entrega.", pg_t2:"Tu pago está en proceso", pg_s2:"Algunos bancos tardan unos minutos en confirmarlo. No hace falta pagar otra vez.", pg_t3:"El pago no se aprobó", pg_s3:"Puedes intentarlo de nuevo con otro medio de pago.", pg_tp:"Pedido #{n}", pg_bp:"Pagar", pg_ya:"Este pedido ya está pagado.", pg_no:"Este enlace de pago no está disponible.", pg_t4:"¡Pedido recibido!", pg_s4:"Te escribo a tu correo con el precio final y el código QR para pagar.", pg_total:"Valor a pagar", pg_anticipo:"Anticipo para empezar", pg_saldo:"Saldo final", pg_qr:"Escanéalo para abrir este cobro en tu celular.", pg_llave:"Llave Bre-B", pg_titular:"A nombre de", pg_ref:"Escribe en el mensaje del pago", pg_copiar:"Copiar", pg_copiado:"Llave copiada", pg_pasos:"Paga desde la app de tu banco, Nequi o DaviPlata y envía el comprobante.", pg_comp:"Enviar comprobante", pg_comp_wa:"Hola Agrio, te envío el comprobante de pago del pedido {n} por {v}.", pg_sin:"Te envío los datos de pago por correo.", pg_mas:"Lo impreso se paga aparte: te escribo con el precio final y su código QR.", pg_cerrar:"Volver a la web",
- ca_vacio:"Tu carrito está vacío.", f_dig:"Digital", f_imp:"Impresa", v_formato:"Formato", v_tam:"Tamaño", ca_total_e:"Total estimado", ca_l_dig:"Digital · pagas hoy", ca_l_imp:"Impreso · desde", ca_pedir:"Hacer el pedido", ca_enviando:"Enviando…", v_cambiar:"Cambiar a este formato", ca_envio:"¿A dónde te lo envío?", ca_envio_ph:"Ciudad y dirección", v_precio:"Precio", v_med:"Medidas", v_entrega:"Entrega", v_pago:"Pago", v_ent_dig:"Archivo en alta resolución, por correo", v_ent_imp:"Envío a tu dirección", v_pago_dig:"100 % al comprar", v_pago_imp:"{p} % para empezar, {q} % al entregarse", v_ref_dig:"Precio final, sin costo de envío.", v_ref:"El precio cambia según el costo de envío. Te lo confirmo por correo.", ca_quitar:"Quitar",
+ ca_vacio:"Tu carrito está vacío.", f_dig:"Digital", f_imp:"Impresa", v_formato:"Formato", v_tam:"Tamaño", ca_total_e:"Total estimado", ca_l_dig:"Digital · pagas hoy", ca_l_imp:"Impreso · desde", ca_pedir:"Hacer el pedido", ca_enviando:"Enviando…", v_anadir:"Añadir al carrito", v_cambiar:"Cambiar a este formato", ca_envio:"¿A dónde te lo envío?", ca_envio_ph:"Ciudad y dirección", v_precio:"Precio", v_med:"Medidas", v_entrega:"Entrega", v_pago:"Pago", v_ent_dig:"Archivo en alta resolución, por correo", v_ent_imp:"Envío a tu dirección", v_pago_dig:"100 % al comprar", v_pago_imp:"{p} % para empezar, {q} % al entregarse", v_ref_dig:"Precio final, sin costo de envío.", v_ref:"El precio cambia según el costo de envío. Te lo confirmo por correo.", ca_quitar:"Quitar",
  av_agregada:"Agregada al carrito", av_quitada:"Quitada del carrito", av_pagar:"Las compras en línea se activan pronto.",
  wa_hola:"Hola Agrio, vi tu web y quiero hablar contigo.", wa_consultar:"Hola Agrio, me interesa la ilustración «{t}», que aparece agotada.",
 
@@ -1059,7 +1104,7 @@ en:{doc:"Agrio Art · Illustrations", secciones:"Sections", nav_ini:"Home", ver_
  btn_ig:"See Instagram", btn_wa:"Message on WhatsApp", pie_diseno:"Designed by",
  ca_t:"Cart", ca_cerrar:"Close the cart", ca_abrir:"Open the cart", ca_total:"Total", ca_pagar:"Pay", ca_pausa:"Purchases are paused for now.", pg_nombre:"Your name", pg_correo:"Your email", pg_wa:"WhatsApp (optional)", pg_falta:"Check the highlighted fields.", pg_agot:"One of the illustrations is no longer available.", pg_error:"It couldn't be completed. Try again or message me on WhatsApp.",
  pg_t0:"Confirming your payment…", pg_s0:"It may take a few seconds. Don't close this page.", pg_t1:"Payment received!", pg_s1:"Thank you for your purchase. I'll write to you to arrange the delivery.", pg_t2:"Your payment is being processed", pg_s2:"Some banks take a few minutes to confirm it. There's no need to pay again.", pg_t3:"The payment was not approved", pg_s3:"You can try again with another payment method.", pg_tp:"Order #{n}", pg_bp:"Pay", pg_ya:"This order is already paid.", pg_no:"This payment link is not available.", pg_t4:"Order received!", pg_s4:"I'll email you the final price and the QR code to pay.", pg_total:"Amount to pay", pg_anticipo:"Deposit to start", pg_saldo:"Final balance", pg_qr:"Scan it to open this payment on your phone.", pg_llave:"Bre-B key", pg_titular:"Account holder", pg_ref:"Write in the payment message", pg_copiar:"Copy", pg_copiado:"Key copied", pg_pasos:"Pay from your Colombian bank app, Nequi or DaviPlata and send the receipt.", pg_comp:"Send receipt", pg_comp_wa:"Hi Agrio, here is the payment receipt for order {n}, {v}.", pg_sin:"I'll email you the payment details.", pg_mas:"Prints are paid separately: I'll write to you with the final price and its QR code.", pg_cerrar:"Back to the site",
- ca_vacio:"Your cart is empty.", f_dig:"Digital", f_imp:"Print", v_formato:"Format", v_tam:"Size", ca_total_e:"Estimated total", ca_l_dig:"Digital · you pay today", ca_l_imp:"Print · from", ca_pedir:"Place order", ca_enviando:"Sending…", v_cambiar:"Switch to this format", ca_envio:"Where should I ship it?", ca_envio_ph:"City and address", v_precio:"Price", v_med:"Dimensions", v_entrega:"Delivery", v_pago:"Payment", v_ent_dig:"High-resolution file, by email", v_ent_imp:"Shipped to your address", v_pago_dig:"100% when you buy", v_pago_imp:"{p}% to start, {q}% on delivery", v_ref_dig:"Final price, no shipping cost.", v_ref:"The price changes with the shipping cost. I'll confirm it by email.", ca_quitar:"Remove",
+ ca_vacio:"Your cart is empty.", f_dig:"Digital", f_imp:"Print", v_formato:"Format", v_tam:"Size", ca_total_e:"Estimated total", ca_l_dig:"Digital · you pay today", ca_l_imp:"Print · from", ca_pedir:"Place order", ca_enviando:"Sending…", v_anadir:"Add to cart", v_cambiar:"Switch to this format", ca_envio:"Where should I ship it?", ca_envio_ph:"City and address", v_precio:"Price", v_med:"Dimensions", v_entrega:"Delivery", v_pago:"Payment", v_ent_dig:"High-resolution file, by email", v_ent_imp:"Shipped to your address", v_pago_dig:"100% when you buy", v_pago_imp:"{p}% to start, {q}% on delivery", v_ref_dig:"Final price, no shipping cost.", v_ref:"The price changes with the shipping cost. I'll confirm it by email.", ca_quitar:"Remove",
  av_agregada:"Added to cart", av_quitada:"Removed from cart", av_pagar:"Online orders are coming soon.",
  wa_hola:"Hi Agrio, I saw your website and I'd like to talk to you.", wa_consultar:"Hi Agrio, I'm interested in the illustration “{t}”, which shows as sold out.",
 
@@ -1071,13 +1116,34 @@ const precio = n => "$" + n.toLocaleString("es-CO") + " COP";
 const waURL = m => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(m)}`;
 const $ = s => document.querySelector(s);
 const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* ---------- Movimiento: los mismos tiempos y curvas de los estilos ---------- */
+const MOV = {t1:180, t2:340, t3:480, llega:"cubic-bezier(.22,1,.36,1)", sale:"cubic-bezier(.5,0,.75,.2)", pasa:"cubic-bezier(.65,0,.35,1)"};
+const mover = (el, pasos, dur = MOV.t2, curva = MOV.llega, mas) => reducido || !el ? null : el.animate(pasos, {duration:dur, easing:curva, ...mas});
+/* cambia un texto solo si es distinto, y lo hace entrar suave */
+function cambiar(el, v, anima = true, prop = "textContent"){ if (el._v === v) return; const habia = el._v !== undefined; el._v = v; el[prop] = v; if (habia && anima) mover(el, [{opacity:0, transform:"translateY(8px)"}, {opacity:1, transform:"none"}]); }
+/* mientras algo se anima, los trabajos pesados (volver a imprimir la caja) esperan */
+let ocupadoHasta = 0; const ocupar = ms => { ocupadoHasta = Math.max(ocupadoHasta, performance.now() + ms); };
+/* toda ventana se cierra con su salida */
+function salir(d, ms = 360){
+  if (!d.open || d.classList.contains("sale")) return d._fin || Promise.resolve();
+  if (reducido){ d.close(); return Promise.resolve(); }
+  ocupar(ms + 150); d.classList.add("sale");
+  return d._fin = new Promise(ok => setTimeout(() => { if (d.open) d.close(); d.classList.remove("sale"); ok(); }, ms));
+}
 let avisoT;
 function avisar(msg){
-  document.querySelectorAll(".toast").forEach(e => e.remove());
-  const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = msg;
-  (document.querySelector("dialog[open]") || document.body).appendChild(el);
-  clearTimeout(avisoT); avisoT = setTimeout(() => el.remove(), 2800);
+  const casa = document.querySelector("dialog[open]:not(.sale)") || document.body; let el = $(".toast");
+  if (el && !el.dataset.va){ el.textContent = msg; if (el.parentElement !== casa) casa.appendChild(el); mover(el, [{opacity:.3, transform:"translateY(5px)"}, {opacity:1, transform:"none"}]); }
+  else {
+    if (el) el.remove();
+    el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = msg; casa.appendChild(el);
+    mover(el, [{opacity:0, transform:"translateY(20px)"}, {opacity:1, transform:"none"}], MOV.t3);
+  }
+  clearTimeout(avisoT); avisoT = setTimeout(() => { el.dataset.va = "1"; mover(el, [{opacity:1, transform:"none"}, {opacity:0, transform:"translateY(12px)"}], MOV.t2, MOV.sale, {fill:"forwards"}); setTimeout(() => el.remove(), reducido ? 0 : MOV.t2); }, 2800);
 }
+/* si la ventana se cierra con un aviso adentro, el aviso sigue a la vista */
+document.addEventListener("close", e => { const a = e.target.querySelector && e.target.querySelector(".toast"); if (a) (document.querySelector("dialog[open]") || document.body).appendChild(a); }, true);
+document.querySelectorAll("dialog").forEach(d => d.addEventListener("cancel", e => { e.preventDefault(); if (d.id === "visor") cerrarVisor(); else salir(d); }));
 
 /* ============ Carrito ============ */
 /* cada obra del carrito lleva su formato (f: dig, imp) y su tamaño (t: A4, A3) */
@@ -1100,7 +1166,6 @@ function pintarCarrito(){
   nEl.textContent = n; nEl.hidden = n === 0;
   $("#caAbrir").setAttribute("aria-label", t("ca_abrir") + " (" + n + ")");
   const lista = $("#caLista");
-  $("#caPasos").innerHTML = `<h3>${t("k_compra")}</h3><ol>${["k_p1", "k_p2", "k_p3"].map(k => { const [a, b] = t(k).split("|"); return `<li><b>${a}</b>${b}</li>`; }).join("")}</ol>`;   // siempre visibles, aunque el carrito esté vacío
   if (!n){ lista.innerHTML = `<li class="ca-vacio" style="display:block;border:0">${t("ca_vacio")}</li>`; $("#caPie").hidden = $("#caEnvioL").hidden = $("#caDatos").hidden = true; }
   else {
     $("#caPie").hidden = false;
@@ -1108,7 +1173,7 @@ function pintarCarrito(){
     // digital: precio fijo, se paga completo; impreso: estimado, Agrio confirma el precio y envía el código QR
     let dig = 0, imp = 0; const fis = carrito.some(c => FISICO(c.f)), hayDig = carrito.some(c => !FISICO(c.f));
     carrito.forEach(c => { const v = precioDe(obra(c.id), c.f); if (FISICO(c.f)) imp += v; else dig += v; });
-    $("#caTotal").textContent = precio(dig + imp); $("#caTotalL").textContent = t(fis ? "ca_total_e" : "ca_total");
+    cambiar($("#caTotal"), precio(dig + imp), $("#carrito").open); $("#caTotalL").textContent = t(fis ? "ca_total_e" : "ca_total");
     const cu = $("#caCuentas"); cu.hidden = !(fis && hayDig);
     if (fis) cu.innerHTML = (hayDig ? `<p><span>${t("ca_l_dig")}</span><b>${precio(dig)}</b></p><p><span>${t("ca_l_imp")}</span><b>${precio(imp)}</b></p>` : "");
     $("#caEnvioL").hidden = !fis || $("#caDatos").hidden; $("#caPagar").textContent = t(fis || !WOMPI && !COBRO ? "ca_pedir" : "ca_pagar");
@@ -1118,20 +1183,28 @@ function pintarCarrito(){
 /* agrega la obra con su formato; si ya estaba igual, la quita; si estaba con otro formato, lo cambia */
 function alternar(id, f = "dig", tam = "A4"){
   const i = carrito.findIndex(c => c.id === id), c = {id, f, t:tam};
-  if (i < 0){ carrito.push(c); avisar(t("av_agregada")); }
-  else if (carrito[i].f === c.f && carrito[i].t === c.t){ carrito.splice(i, 1); avisar(t("av_quitada")); }
-  else { carrito[i] = c; avisar(t("av_agregada")); }
-  guardar(); pintarCarrito();
+  let m = t("av_agregada"); if (i < 0) carrito.push(c);
+  else if (carrito[i].f === c.f && carrito[i].t === c.t){ carrito.splice(i, 1); m = t("av_quitada"); }
+  else carrito[i] = c;
+  guardar(); pintarCarrito(); return m;   // el aviso que corresponde
 }
 try { const e = localStorage.getItem("agrio-envio"); if (e) $("#caEnvio").value = e; } catch(e){}
 $("#caEnvio").addEventListener("input", e => { try{ localStorage.setItem("agrio-envio", e.target.value); }catch(er){} pintarCarrito(); });
-$("#caLista").addEventListener("click", e => { const b = e.target.closest("[data-quitar]"); if (!b) return; const i = carrito.findIndex(c => c.id === b.dataset.quitar); if (i >= 0){ carrito.splice(i, 1); avisar(t("av_quitada")); guardar(); pintarCarrito(); } });
-$("#caAbrir").addEventListener("click", () => { pintarCarrito(); $("#carrito").showModal(); });
+/* al quitar una obra, su fila se va y las demás suben a ocupar el espacio; si era la última, el total también se retira */
+$("#caLista").addEventListener("click", e => {
+  const b = e.target.closest("[data-quitar]"), li = b && b.closest("li"); if (!b || li.dataset.va) return;
+  const i = carrito.findIndex(c => c.id === b.dataset.quitar); if (i < 0) return;
+  carrito.splice(i, 1); guardar(); avisar(t("av_quitada")); if (reducido){ pintarCarrito(); return; }
+  li.dataset.va = "1"; li.style.overflow = "hidden"; ocupar(900); const h = li.offsetHeight, pie = $("#caPie"), fin = {fill:"forwards"};
+  mover(li, [{height:h + "px", paddingBlock:"12px", opacity:1, transform:"none"}, {opacity:0, transform:"translateX(28px)", offset:.5}, {height:"0px", paddingBlock:"0px", opacity:0, transform:"translateX(28px)"}], MOV.t2, MOV.pasa, fin);
+  const caja = $("#carrito"), van = carrito.length ? [] : [mover(pie, [{transform:"none"}, {transform:"translateY(100%)"}], MOV.t2, MOV.sale, fin), ...[$("#caDatos"), $("#caEnvioL")].map(q => mover(q, [{opacity:1}, {opacity:0}], MOV.t1, "ease", fin))];
+  if (van.length) caja.style.overflow = "hidden";
+  setTimeout(() => { pintarCarrito(); van.forEach(a => a.cancel()); caja.style.overflow = ""; if (!carrito.length) mover($("#caLista li"), [{opacity:0, transform:"translateY(8px)"}, {opacity:1, transform:"none"}]); }, MOV.t2);
+});
+$("#caAbrir").addEventListener("click", () => { pintarCarrito(); ocupar(700); $("#carrito").showModal(); });
 /* el carrito sale deslizándose a la derecha (también con Esc o tocando fuera) */
-function cerrarCarrito(){ const d = $("#carrito"); if (!d.open || d.classList.contains("sale")) return; if (reducido){ d.close(); return; }
-  d.classList.add("sale"); let ok = false; const fin = () => { if (ok) return; ok = true; d.classList.remove("sale"); d.close(); }; d.addEventListener("animationend", e => { if (e.target === d) fin(); }, {once:true}); setTimeout(fin, 500); }
+const cerrarCarrito = () => salir($("#carrito"));
 $("#caCerrar").addEventListener("click", cerrarCarrito);
-$("#carrito").addEventListener("cancel", e => { e.preventDefault(); cerrarCarrito(); });
 $("#carrito").addEventListener("click", e => { if (e.target === e.currentTarget) cerrarCarrito(); });
 /* ---------- pedir y pagar: la base calcula los precios; aquí nunca hay secretos ---------- */
 let WOMPI = "", COBRO = false;   // WOMPI: llave pública. COBRO: Nicolás ya puso su llave Bre-B en el panel
@@ -1147,13 +1220,14 @@ $("#caPagar").addEventListener("click", async () => {
   const fis = carrito.some(c => FISICO(c.f));
   if (!(window.AGRIO_NUBE || {}).url){ avisar(t("av_pagar")); return; }
   const f = $("#caDatos"), b = $("#caPagar"), env = $("#caEnvio");
-  if (f.hidden){ f.hidden = false; pintarCarrito(); f.nombre.focus(); f.scrollIntoView({block:"nearest"}); return; }
+  if (f.hidden){ f.hidden = false; pintarCarrito(); f.nombre.focus({preventScroll:true}); f.scrollIntoView({block:"nearest", behavior:reducido ? "auto" : "smooth"});
+    [...f.children, $("#caEnvioL")].forEach((e, i) => mover(e, [{opacity:0, transform:"translateY(16px)"}, {opacity:1, transform:"none"}], MOV.t3, MOV.llega, {delay:i * 45, fill:"backwards"})); return; }
   const v = n => f[n].value.trim(), mal = [[f.nombre, !v("nombre")], [f.correo, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("correo"))], [env, fis && env.value.trim().length < 5]].filter(([c, m]) => { c.classList.toggle("falta", m); c.setAttribute("aria-invalid", String(m)); return m; });
   if (mal.length){ avisar(t("pg_falta")); mal[0][0].focus(); return; }
   b.disabled = true; b.textContent = t("ca_enviando");
   try {
     const j = await rpcNube("crear_compra", {p_items:carrito.map(c => ({id:c.id, f:c.f, t:c.t})), p_nombre:v("nombre"), p_correo:v("correo"), p_whatsapp:v("whatsapp"), p_envio:fis ? env.value.trim() : "", p_idioma:LANG});
-    carrito.length = 0; guardar(); f.hidden = true; $("#carrito").close(); await abrirCobro(j.compra, true);
+    carrito.length = 0; guardar(); await salir($("#carrito")); f.hidden = true; await abrirCobro(j.compra, true);
   } catch(e){ avisar(t(e.message === "agotada" ? "pg_agot" : e.message === "pausa" ? "ca_pausa" : "pg_error")); }
   b.disabled = false; pintarCarrito();
 });
@@ -1181,8 +1255,8 @@ async function abrirCobro(id, nuevo){
   if ((c.llave || wompi) && matchMedia("(pointer:fine)").matches) cargarQR().then(() => { $("#pgQ").querySelector("i").innerHTML = agrioQR(location.origin + location.pathname + "?pagar=" + id); $("#pgQ").hidden = false; }).catch(() => {});
 }
 /* al volver de Wompi (?pago=…) o al abrir un enlace de pago (?pagar=…) */
-function dialogoPago(ti, su, monto){ const d = $("#pagoD"); $("#pgT").textContent = ti; $("#pgS").textContent = su; $("#pgM").hidden = !monto; $("#pgM").textContent = monto || ""; ["#pgB", "#pgW", "#pgP", "#pgQ", "#pgD", "#pgN"].forEach(k => { $(k).hidden = true; }); $("#pgB").disabled = false; $("#pgC").textContent = t("pg_cerrar"); if (!d.open) d.showModal(); }
-$("#pgC").addEventListener("click", () => $("#pagoD").close());
+function dialogoPago(ti, su, monto){ const d = $("#pagoD"); $("#pgT").textContent = ti; $("#pgS").textContent = su; $("#pgM").hidden = !monto; $("#pgM").textContent = monto || ""; ["#pgB", "#pgW", "#pgP", "#pgQ", "#pgD", "#pgN"].forEach(k => { $(k).hidden = true; }); $("#pgB").disabled = false; $("#pgC").textContent = t("pg_cerrar"); if (!d.open) d.showModal(); else [$("#pgT"), $("#pgS")].forEach(e => mover(e, [{opacity:0, transform:"translateY(8px)"}, {opacity:1, transform:"none"}])); }
+$("#pgC").addEventListener("click", () => salir($("#pagoD")));
 (async () => {
   const U = "([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", vuelta = new RegExp("[?&]pago=" + U, "i").exec(location.search), enlace = new RegExp("[?&]pagar=" + U, "i").exec(location.search);
   if (!(vuelta || enlace) || !(window.AGRIO_NUBE || {}).url) return;
@@ -1228,7 +1302,7 @@ Object.assign(T.es, {
   
   k_gale:"Esta es mi galería, donde lo agrio se vuelve divertido. Explora mi universo de ilustraciones 100 % originales o pídeme un encargo personalizado.",
   k_gale_hl:"lo agrio", k_spec:"Arte digital|y análogo·Impresiones|firmadas·Comisiones|abiertas",
-  k_como:"¿Cómo puedes encargar una comisión?", k_desc_ej:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", k_b_comprar:"Comprar", k_b_consultar:"Consultar", k_b_en:"En carrito", k_c1:"Define el encuadre|Elige el nivel de detalle de tu pieza (retrato, plano medio o cuerpo completo con escenario).", k_c2:"Suelta tu idea|Cuéntame el concepto, añade referencias y especifica ese toque ácido o retorcido que buscas.", k_c3:"Confirma y recibe|Empiezo tu encargo cuando pagas el 50 %. Reviso contigo el boceto, con hasta 3 ajustes incluidos, y pagas el otro 50 % al entregarte tu obra 100 % original.", k_compra:"¿Cómo puedes comprar una ilustración?", k_desde:"Desde", k_ref_compra:"* Las ilustraciones digitales tienen precio fijo. El de las impresas cambia según el costo de envío.", k_ref_com:"* El precio final depende de tu encargo y, si es impresa, del costo de envío.", k_p1:"Elige tu obra|Explora mi galería y selecciona la ilustración que más conecte con tu lado oscuro.", k_p2:"Configura el acabado|Elige tamaño A4 o A3 y llévala en archivo digital o impresa.", k_p3:"Paga con tu código QR|Lo digital se paga completo. Para lo impreso, te confirmo el precio por correo: pagas el 50 % para empezar y el otro 50 % al entregarse.",
+  k_como:"¿Cómo puedes encargar una comisión?", k_desc_ej:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", k_b_comprar:"Comprar", k_b_consultar:"Consultar", k_b_en:"En carrito", k_c1:"Define el encuadre|Elige el nivel de detalle de tu pieza (retrato, plano medio o cuerpo completo con escenario).", k_c2:"Suelta tu idea|Cuéntame el concepto, añade referencias y especifica ese toque ácido o retorcido que buscas.", k_c3:"Confirma y recibe|Empiezo tu encargo cuando pagas el 50 %. Reviso contigo el boceto, con hasta 3 ajustes incluidos, y pagas el otro 50 % al entregarte tu obra 100 % original.", k_compra:"Cómo comprar", k_desde:"Desde", k_ref_compra:"* Las ilustraciones digitales tienen precio fijo. El de las impresas cambia según el costo de envío.", k_ref_com:"* El precio final depende de tu encargo y, si es impresa, del costo de envío.", k_p1:"Elige tu obra|Explora mi galería y selecciona la ilustración que más conecte con tu lado oscuro.", k_p2:"Configura el acabado|Elige tamaño A4 o A3 y llévala en archivo digital o impresa.", k_p3:"Paga con tu código QR|Lo digital se paga completo. Para lo impreso, te confirmo el precio por correo: pagas el 50 % para empezar y el otro 50 % al entregarse.",
    k_ilu:"Ilustraciones", 
   k_disp:"Disponible", k_agot:"Agotada", k_fragil2:"Frágil", k_arriba2:"Esta cara arriba"
 });
@@ -1249,7 +1323,7 @@ Object.assign(T.en, {
   
   k_gale:"This is my gallery, where the sour turns fun. Explore my universe of 100 % original illustrations or ask me for a custom commission.",
   k_gale_hl:"the sour", k_spec:"Digital and|analog art·Signed|prints·Commissions|open",
-  k_como:"How can you commission a piece?", k_desc_ej:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", k_b_comprar:"Buy", k_b_consultar:"Ask", k_b_en:"In cart", k_c1:"Set the framing|Choose your piece's level of detail (portrait, medium shot or full body with a setting).", k_c2:"Drop your idea|Tell me the concept, add references and describe that sour or twisted touch you're after.", k_c3:"Confirm and receive|I start your piece once you pay 50%. I review the sketch with you, with up to 3 changes included, and you pay the other 50% on delivery of your 100% original piece.", k_compra:"How can you buy an illustration?", k_desde:"From", k_ref_compra:"* Digital illustrations have a fixed price. The price of prints changes with the shipping cost.", k_ref_com:"* The final price depends on your commission and, for prints, on the shipping cost.", k_p1:"Choose your piece|Explore my gallery and pick the illustration that best connects with your dark side.", k_p2:"Set the finish|Choose A4 or A3 and take it as a digital file or printed.", k_p3:"Pay with your QR code|Digital is paid in full. For prints, I confirm the price by email: you pay 50% to start and the other 50% on delivery.",
+  k_como:"How can you commission a piece?", k_desc_ej:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", k_b_comprar:"Buy", k_b_consultar:"Ask", k_b_en:"In cart", k_c1:"Set the framing|Choose your piece's level of detail (portrait, medium shot or full body with a setting).", k_c2:"Drop your idea|Tell me the concept, add references and describe that sour or twisted touch you're after.", k_c3:"Confirm and receive|I start your piece once you pay 50%. I review the sketch with you, with up to 3 changes included, and you pay the other 50% on delivery of your 100% original piece.", k_compra:"How to buy", k_desde:"From", k_ref_compra:"* Digital illustrations have a fixed price. The price of prints changes with the shipping cost.", k_ref_com:"* The final price depends on your commission and, for prints, on the shipping cost.", k_p1:"Choose your piece|Explore my gallery and pick the illustration that best connects with your dark side.", k_p2:"Set the finish|Choose A4 or A3 and take it as a digital file or printed.", k_p3:"Pay with your QR code|Digital is paid in full. For prints, I confirm the price by email: you pay 50% to start and the other 50% on delivery.",
    k_ilu:"Illustrations", 
   k_disp:"Available", k_agot:"Sold out", k_fragil2:"Fragile", k_arriba2:"This side up"
 });
@@ -1261,15 +1335,9 @@ function moverBurbuja(bur, act, animar){
   if (!act){ bur.style.opacity = "0"; return; }
   bur.style.opacity = "1";
   const x = act.offsetLeft, y = act.offsetTop, w = act.offsetWidth, h = act.offsetHeight;
-  const x0 = bur.dataset.x !== undefined ? +bur.dataset.x : x, w0 = bur.dataset.w !== undefined ? +bur.dataset.w : w;
+  if (!animar) bur.style.transition = "none";
   Object.assign(bur.style, {width:w + "px", height:h + "px", transform:`translate(${x}px, ${y}px)`});
-  bur.dataset.x = x; bur.dataset.w = w;
-  if (!animar || reducido || x0 === x) return;
-  bur.getAnimations().forEach(a => a.cancel());
-  bur.animate([
-    {transform:`translate(${x0}px, ${y}px)`, width:w0 + "px"},
-    {transform:`translate(${x}px, ${y}px)`, width:w + "px"}
-  ], {duration:820, easing:"cubic-bezier(.65,0,.35,1)"});
+  if (!animar){ void bur.offsetWidth; bur.style.transition = ""; }
 }
 addEventListener("resize", () => { const a = $(`.pildora [data-s="${seccionAntes}"]`); if (a) moverBurbuja($("#burbujaNav"), a, false); });
 let seccionActual = "inicio";
@@ -1339,13 +1407,14 @@ function comprar(o, img){
 const minis = {};
 OBRAS.forEach(o => { if (typeof MINI !== "undefined" && MINI[o.id]){ const im = new Image(); im.src = MINI[o.id]; minis[o.id] = im; } });
 function saltarCarrito(){
-  if (reducido) return;
-  $("#caN").animate([{transform:"scale(1)"}, {transform:"scale(1.7)", offset:.35}, {transform:"scale(.88)", offset:.7}, {transform:"scale(1)"}], {duration:480, easing:"ease-out"});
-  $("#caAbrir").animate([{rotate:"0deg"}, {rotate:"-9deg", offset:.3}, {rotate:"6deg", offset:.62}, {rotate:"0deg"}], {duration:460, easing:"ease-out"});
+  mover($("#caN"), [{transform:"scale(1)"}, {transform:"scale(1.6)", offset:.35}, {transform:"scale(1)"}], MOV.t3);
+  mover($("#caAbrir"), [{rotate:"0deg"}, {rotate:"-8deg", offset:.3}, {rotate:"4deg", offset:.65}, {rotate:"0deg"}], MOV.t3, "ease-out");
 }
-function volarAlCarrito(o, img){
-  const r = img && img.getBoundingClientRect(), dest = $("#caAbrir").getBoundingClientRect();
-  if (reducido || !r || !r.width || r.bottom < 0 || r.top > innerHeight){ saltarCarrito(); return; }
+/* desde el detalle los cuadritos llegan al botón (el carrito del menú queda detrás); al llegar, el botón cambia. El carrito del menú salta al volver a la página */
+function volarAlCarrito(o, img, alLlegar){
+  const r = img && img.getBoundingClientRect(), dest = (visor.open ? $("#vAccion") : $("#caAbrir")).getBoundingClientRect();
+  let ya = false; const llegar = () => { if (ya) return; ya = true; alLlegar(); }; setTimeout(llegar, 1500);
+  if (reducido || !r || !r.width || r.bottom < 0 || r.top > innerHeight){ llegar(); return; }
   const N = 12, M = Math.max(6, Math.min(30, Math.round(N * r.height / r.width))), cw = r.width / N, ch = r.height / M;
   let colores = null;
   try {
@@ -1354,7 +1423,7 @@ function volarAlCarrito(o, img){
     colores = tx.getImageData(0, 0, N, M).data;
   } catch(e){ colores = null; }
   const cv = document.createElement("canvas"), d = Math.min(devicePixelRatio || 1, 2);
-  cv.className = "vuelo"; cv.width = innerWidth * d; cv.height = innerHeight * d; document.body.appendChild(cv);
+  cv.className = "vuelo"; cv.width = innerWidth * d; cv.height = innerHeight * d; (visor.open ? visor : document.body).appendChild(cv);
   const x = cv.getContext("2d"); x.scale(d, d);
   const fx = dest.left + dest.width / 2, fy = dest.top + dest.height / 2, piezas = [];
   for (let f = 0; f < M; f++) for (let c = 0; c < N; c++){
@@ -1373,7 +1442,7 @@ function volarAlCarrito(o, img){
       const tam = Math.max(2, Math.min(cw, ch) * (1 - e * .82));
       x.globalAlpha = k > .88 ? (1 - k) / .12 : 1; x.fillStyle = q.color; x.fillRect(px - tam / 2, py - tam / 2, tam, tam);
     }
-    if (!llego && el > DUR * .9 + 120){ llego = true; saltarCarrito(); }
+    if (!llego && el > DUR * .9 + 120){ llego = true; llegar(); }
     if (el < fin) requestAnimationFrame(cuadro); else cv.remove();
   })(t0);
 }
@@ -1382,56 +1451,100 @@ function volarAlCarrito(o, img){
 const visor = $("#visor"), vImg = $("#vImg"), vEscena = $("#vEscena");
 let vIdx = 0, vZoom = false, vBase = null, vArrastre = null, vMovido = false, vSel = {f:"dig", t:"A4"};
 const elegirSel = id => { const c = enCarrito(id); vSel = c ? {f:c.f, t:c.t} : {f:"dig", t:"A4"}; };   // si ya está en el carrito, se abre con su formato
+let vAnima = true, vuela = null, vSalta = false, vTurno = 0;   // vuela: la obra que va camino al carrito
 function pintarVisor(){
-  const o = OBRAS[vIdx], disp = !o.agotada;
+  const o = OBRAS[vIdx], disp = !o.agotada, anima = vAnima && visor.open;
   $("#vN").textContent = (vIdx + 1) + " / " + OBRAS.length;
   $("#vTitulo").textContent = o.t[LANG];
   $("#vDesc").textContent = descDe(o);   // la misma descripción de la ficha; el tamaño se elige en el flujo de compra
-  const c = enCarrito(o.id), igual = c && c.f === vSel.f && c.t === vSel.t;
-  $("#vPrecio").innerHTML = precioF(o, disp ? vSel.f : "dig").replace("COP", "<small>COP</small>");
+  const c = vuela === o.id ? null : enCarrito(o.id), igual = c && c.f === vSel.f && c.t === vSel.t;
+  cambiar($("#vPrecio"), precioF(o, disp ? vSel.f : "dig").replace(t("k_desde"), "<i>$&</i>").replace("COP", "<small>COP</small>"), anima, "innerHTML");
   const fis = FISICO(vSel.f), med = medida(vSel.t);
   $("#vOpc").hidden = $("#vDatos").hidden = $("#vNota").hidden = !disp;
+  const antesD = [...$("#vDatos").querySelectorAll("dd")].map(d => d.textContent);
   $("#vDatos").innerHTML = [["v_med", med], ["v_entrega", t(fis ? "v_ent_imp" : "v_ent_dig")], ["v_pago", t(fis ? "v_pago_imp" : "v_pago_dig", {p:PRECIOS.anticipo, q:100 - PRECIOS.anticipo})]].map(([k, v], i) => `<div><dt><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC_DATOS[i]}</svg>${t(k)}</dt><dd>${v}</dd></div>`).join("");
-  $("#vNota span").textContent = t(fis ? "v_ref" : "v_ref_dig");
+  if (anima) $("#vDatos").querySelectorAll("dd").forEach((d, i) => { if (antesD[i] && d.textContent !== antesD[i]) mover(d, [{opacity:0, transform:"translateY(8px)"}, {opacity:1, transform:"none"}]); });
+  cambiar($("#vNota span"), t(fis ? "v_ref" : "v_ref_dig"), anima); $("#vT").dataset.sel = vSel.t;
   visor.querySelectorAll("[role=radio]").forEach(b => { const on = b.dataset.f ? b.dataset.f === vSel.f : b.dataset.t2 === vSel.t; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; });
   const b = $("#vAccion");
   b.className = "accion" + (disp ? (igual ? " en-carrito" : "") : " consultar");
-  b.textContent = disp ? (igual ? t("en_carrito") : c ? t("v_cambiar") : t("comprar")) : t("consultar");
+  const etq = disp ? (igual ? t("en_carrito") : t(c ? "v_cambiar" : "v_anadir")) : t("consultar");
+  if (b.dataset.etq !== etq){ b.dataset.etq = etq; b.innerHTML = "<span></span>"; b.firstChild.textContent = etq;
+    if (disp && !c) b.append($("#caAbrir .ico").cloneNode(true));   // el mismo carrito del menú
+    if (anima) [...b.children].forEach(e => mover(e, [{opacity:0, transform:"translateY(8px)"}, {opacity:1, transform:"none"}])); }
   vImg.alt = o.t[LANG]; vImg.style.filter = "";
 }
 function quitarZoom(){ Z.s = 1; Z.x = Z.y = 0; vBase = null; vImg.style.transform = ""; vZoom = false; visor.classList.remove("zoom", "arrastra"); }
-function mostrarObra(i, dir){
-  vIdx = (i + OBRAS.length) % OBRAS.length; quitarZoom(); elegirSel(OBRAS[vIdx].id);
-  vImg.src = OBRAS[vIdx].img; pintarVisor();
-  if (dir && !reducido) vImg.animate([{opacity:0, translate:`${dir * 46}px 0`}, {opacity:1, translate:"0 0"}], {duration:340, easing:"cubic-bezier(.2,.8,.2,1)"});
+/* en tablet y celular, si la ficha cambia de alto, crece o se encoge suave y la ilustración se acomoda con ella */
+function conAlto(fn){
+  if (!visor.open || reducido || !hoja.matches){ fn(); return; }
+  const h0 = vPie.offsetHeight; if (vPie._alto) vPie._alto.cancel(); fn(); const h1 = vPie.offsetHeight;
+  if (Math.abs(h1 - h0) > 1) vPie._alto = mover(vPie, [{height:h0 + "px"}, {height:h1 + "px"}], MOV.t2, MOV.pasa);
+}
+const limpiarImg = () => { vImg.getAnimations().forEach(a => a.cancel()); Object.assign(vImg.style, {translate:"", opacity:"", visibility:"", transition:""}); };
+/* de un lugar de la pantalla a otro, medido contra el lugar de reposo (b) */
+const lugar = (a, b) => ({transformOrigin:"50% 50%", translate:`${a.left - b.left + (a.width - b.width) / 2}px ${a.top - b.top + (a.height - b.height) / 2}px`, scale:String(a.width / b.width)});
+const lista = img => Promise.race([img.decode().catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
+const vecinas = () => [1, -1].forEach(d => { new Image().src = OBRAS[(vIdx + d + OBRAS.length) % OBRAS.length].img; });   // las de los lados, listas de antemano
+/* pasar de obra: la que estaba se va hacia un lado mientras la nueva entra por el otro, y el texto la acompaña */
+async function mostrarObra(i, dir){
+  const turno = ++vTurno, anda = dir && !reducido;
+  if (anda){
+    const a = vImg.getBoundingClientRect(), e = vEscena.getBoundingClientRect(), g = vImg.cloneNode(), op = +getComputedStyle(vImg).opacity;
+    g.removeAttribute("id"); g.className = "fantasma"; g.alt = ""; g.style.cssText = `left:${a.left - e.left}px;top:${a.top - e.top}px;width:${a.width}px;height:${a.height}px`; vEscena.appendChild(g);
+    mover(g, [{opacity:op, translate:"0 0"}, {opacity:0, translate:`${-dir * 90}px 0`}], MOV.t2, MOV.llega, {fill:"forwards"}); setTimeout(() => g.remove(), MOV.t2);
+  }
+  vIdx = (i + OBRAS.length) % OBRAS.length; limpiarImg(); vImg.style.transition = "none"; quitarZoom(); elegirSel(OBRAS[vIdx].id);
+  if (anda) vImg.style.visibility = "hidden";
+  const textos = ["#vTitulo", "#vDesc", "#vDatos", "#vPrecio"], habia = textos.map(q => $(q).textContent);
+  vImg.src = OBRAS[vIdx].img; conAlto(() => { vAnima = false; pintarVisor(); vAnima = true; }); vecinas();
+  if (!anda){ vImg.style.transition = ""; return; }
+  textos.filter((q, n) => $(q).textContent !== habia[n]).forEach((q, n) => mover($(q), [{opacity:0, translate:`${dir * 24}px 0`}, {opacity:1, translate:"0 0"}], MOV.t3, MOV.llega, {delay:n * 30, fill:"backwards"}));
+  await lista(vImg); if (turno !== vTurno) return;
+  vImg.style.visibility = vImg.style.transition = "";
+  mover(vImg, [{opacity:0, translate:`${dir * 90}px 0`}, {opacity:1, translate:"0 0"}], MOV.t3);
 }
 async function abrirVisor(id, desde){
-  vIdx = OBRAS.findIndex(o => o.id === id); quitarZoom(); elegirSel(id);
-  vImg.src = OBRAS[vIdx].img; pintarVisor();
-  abrirTer(false, true); visor.showModal(); $(".visor-pie").scrollTop = 0; html.classList.add("fijo");
-  if (reducido || !desde) return;
-  try { await vImg.decode(); } catch(e){}
-  const a = desde.getBoundingClientRect(), b = vImg.getBoundingClientRect();
-  if (!a.width || !b.width) return;
-  vImg.animate([{transformOrigin:"50% 50%", translate:`${a.left - b.left + (a.width - b.width) / 2}px ${a.top - b.top + (a.height - b.height) / 2}px`, scale:String(a.width / b.width)}, {transformOrigin:"50% 50%", translate:"0 0", scale:"1"}], {duration:460, easing:"cubic-bezier(.2,.8,.2,1)"});
+  const turno = ++vTurno;
+  vIdx = OBRAS.findIndex(o => o.id === id); limpiarImg(); quitarZoom(); elegirSel(id);
+  vImg.src = OBRAS[vIdx].img; pintarVisor(); if (!reducido) vImg.style.visibility = "hidden";
+  ocupar(900); visor.showModal(); cerrarPleg(); vPie.scrollTop = 0; html.classList.add("fijo"); medirPie(); vecinas();
+  if (reducido) return;
+  await lista(vImg); if (turno !== vTurno) return; vImg.style.visibility = "";
+  const a = desde && desde.getBoundingClientRect(), b = vImg.getBoundingClientRect();
+  if (!a || !a.width || !b.width){ mover(vImg, [{opacity:0, scale:".95"}, {opacity:1, scale:"1"}], MOV.t3); return; }
+  visor.classList.add("vuela"); const v = mover(vImg, [lugar(a, b), lugar(b, b)], 560); v.onfinish = v.oncancel = () => { if (!visor.classList.contains("sale")) visor.classList.remove("vuela"); };
 }
-visor.addEventListener("close", () => { quitarZoom(); html.classList.remove("fijo"); });
-$("#vCerrar").addEventListener("click", () => visor.close());
-/* tocar fuera de la obra (el fondo o el espacio alrededor de la imagen) también la cierra */
-visor.addEventListener("click", e => { if (e.target === visor || e.target === vEscena) visor.close(); });
+/* al cerrar, la ilustración vuelve a su lugar en la caja (si se ve en pantalla) y la ficha sale por donde entró */
+const enLaPagina = id => { if (window.caja3d && !html.classList.contains("no3d")) return window.caja3d.rectObra(id); const e = document.querySelector(`#bento [data-ver="${id}"] img`), q = e && e.getBoundingClientRect(); return q && q.width && q.bottom > 0 && q.top < innerHeight ? q : null; };
+function cerrarVisor(){
+  if (!visor.open || visor.classList.contains("sale")) return; ++vTurno;
+  if (reducido){ visor.close(); return; }
+  const a = vImg.getBoundingClientRect(), op = vImg.style.visibility ? 0 : +getComputedStyle(vImg).opacity; limpiarImg(); vImg.style.transition = "none"; quitarZoom();
+  const b = vImg.getBoundingClientRect(), c = enLaPagina(OBRAS[vIdx].id); visor.classList.add("vuela");
+  if (b.width) mover(vImg, c ? [{...lugar(a, b), opacity:op}, {opacity:op, offset:.72}, {...lugar(c, b), opacity:0}] : [{...lugar(a, b), opacity:op}, {...lugar({left:a.left + a.width * .03, top:a.top + a.height * .03, width:a.width * .94, height:a.height * .94}, b), opacity:0}], c ? 400 : 260, c ? MOV.pasa : MOV.sale, {fill:"forwards"});
+  salir(visor, 400);
+}
+visor.addEventListener("close", () => { limpiarImg(); quitarZoom(); visor.classList.remove("vuela"); visor.querySelectorAll(".fantasma").forEach(g => g.remove()); html.classList.remove("fijo"); if (vSalta){ vSalta = false; saltarCarrito(); } });
+$("#vCerrar").addEventListener("click", cerrarVisor);
+/* tocar fuera de la obra (el fondo o el espacio alrededor de la imagen) también la cierra; arrastrar no */
+visor.addEventListener("click", e => { if (e.target !== visor && e.target !== vEscena) return; if (vMovido){ vMovido = false; return; } cerrarVisor(); });
 $("#vAnt").addEventListener("click", () => mostrarObra(vIdx - 1, -1));
 $("#vSig").addEventListener("click", () => mostrarObra(vIdx + 1, 1));
 $("#vAccion").addEventListener("click", () => {
   const o = OBRAS[vIdx]; if (o.agotada){ comprar(o, vImg); return; }
-  const nueva = !enCarrito(o.id); alternar(o.id, vSel.f, vSel.t); if (nueva) volarAlCarrito(o, vImg); pintarVisor();
+  if (vuela) return;
+  if (enCarrito(o.id) || reducido){ avisar(alternar(o.id, vSel.f, vSel.t)); return; }
+  vuela = o.id; vSalta = true; ocupar(1300); const m = alternar(o.id, vSel.f, vSel.t);
+  volarAlCarrito(o, vImg, () => { vuela = null; pintarVisor(); avisar(m); mover($("#vAccion"), [{transform:"scale(1)"}, {transform:"scale(1.05)", offset:.35}, {transform:"scale(1)"}], MOV.t3); });
 });
-$("#vF").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b){ vSel.f = b.dataset.f; pintarVisor(); } });
+$("#vF").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b){ vSel.f = b.dataset.f; conAlto(pintarVisor); } });
 /* con las flechas del teclado se cambia de opción (sin pasar de ilustración) */
 ["#vF", "#vT"].forEach(g => $(g).addEventListener("keydown", e => {
   if (!/^Arrow/.test(e.key)) return; e.preventDefault(); e.stopPropagation();
   const L = [...$(g).children], b = L[(L.indexOf(document.activeElement) + (/Right|Down/.test(e.key) ? 1 : -1) + L.length) % L.length]; b.click(); b.focus();
 }));
-$("#vT").addEventListener("click", e => { const b = e.target.closest("[data-t2]"); if (b){ vSel.t = b.dataset.t2; pintarVisor(); } });
+$("#vT").addEventListener("click", e => { const b = e.target.closest("[data-t2]"); if (b){ vSel.t = b.dataset.t2; conAlto(pintarVisor); } });
 visor.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft"){ e.preventDefault(); mostrarObra(vIdx - 1, -1); }
   if (e.key === "ArrowRight"){ e.preventDefault(); mostrarObra(vIdx + 1, 1); }
@@ -1454,16 +1567,19 @@ vImg.addEventListener("click", e => {
   if (vZoom) alejar(); else { zoomEn(e.clientX, e.clientY, 2.4); seguir(e.clientX, e.clientY); }
 });
 function seguir(cx, cy){ const B = vBase; if (!B) return; const fx = Math.max(0, Math.min(1, (cx - B.l) / B.w)), fy = Math.max(0, Math.min(1, (cy - B.t) / B.h)); Z.x = -fx * (Z.s - 1) * B.w; Z.y = -fy * (Z.s - 1) * B.h; aplicarZ(true); }
+/* sin zoom, la ilustración acompaña al dedo; si no alcanza a pasar de obra, regresa a su lugar */
+const llevar = (dx, dy) => { if (reducido || vZoom || Math.abs(dx) < Math.abs(dy)) return; vImg.style.translate = `${dx * .9}px 0`; vImg.style.opacity = String(1 - Math.min(.55, Math.abs(dx) / innerWidth)); };
+const regresar = () => { const tr = vImg.style.translate, op = vImg.style.opacity; if (!tr) return; vImg.style.translate = vImg.style.opacity = ""; mover(vImg, [{translate:tr, opacity:op}, {translate:"0 0", opacity:1}], MOV.t3); };
 const dosDedos = () => { const [a, b] = [...dedos.values()]; return {d:Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), mx:(a.x + b.x) / 2, my:(a.y + b.y) / 2}; };
 vEscena.addEventListener("pointerdown", e => {
   vTipo = e.pointerType;
   if (e.pointerType === "mouse"){ vArrastre = {x:e.clientX, y:e.clientY}; vMovido = false; return; }
   dedos.set(e.pointerId, {x:e.clientX, y:e.clientY});
-  if (dedos.size === 2){ vBase = vBase || baseImg(); const g = dosDedos(); vGesto = {...g, s:Z.s, x:Z.x, y:Z.y}; vMovido = true; vArrastre = null; }
+  if (dedos.size === 2){ vImg.style.translate = vImg.style.opacity = ""; vBase = vBase || baseImg(); const g = dosDedos(); vGesto = {...g, s:Z.s, x:Z.x, y:Z.y}; vMovido = true; vArrastre = null; }
   else if (dedos.size === 1){ vArrastre = {x:e.clientX, y:e.clientY, zx:Z.x, zy:Z.y}; vMovido = false; }
 });
 vEscena.addEventListener("pointermove", e => {
-  if (e.pointerType === "mouse"){ if (vZoom) seguir(e.clientX, e.clientY); else if (vArrastre && Math.hypot(e.clientX - vArrastre.x, e.clientY - vArrastre.y) > 6) vMovido = true; return; }
+  if (e.pointerType === "mouse"){ if (vZoom) seguir(e.clientX, e.clientY); else if (vArrastre){ const dx = e.clientX - vArrastre.x, dy = e.clientY - vArrastre.y; if (Math.hypot(dx, dy) > 6) vMovido = true; if (vMovido) llevar(dx, dy); } return; }
   if (!dedos.has(e.pointerId)) return; dedos.set(e.pointerId, {x:e.clientX, y:e.clientY});
   if (dedos.size >= 2 && vGesto){
     const g = dosDedos(), B = vBase, ux = (vGesto.mx - B.l - vGesto.x) / vGesto.s, uy = (vGesto.my - B.t - vGesto.y) / vGesto.s;
@@ -1471,11 +1587,12 @@ vEscena.addEventListener("pointermove", e => {
   } else if (vArrastre){
     const dx = e.clientX - vArrastre.x, dy = e.clientY - vArrastre.y; if (Math.hypot(dx, dy) > 6) vMovido = true;
     if (vZoom && vMovido){ Z.x = vArrastre.zx + dx; Z.y = vArrastre.zy + dy; limitar(); aplicarZ(false); }
+    else if (vMovido) llevar(dx, dy);
   }
 });
 const soltar = e => {
   if (e.pointerType === "mouse"){
-    if (vArrastre){ const dx = e.clientX - vArrastre.x, dy = e.clientY - vArrastre.y; if (!vZoom && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3){ vMovido = true; mostrarObra(vIdx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); } }
+    if (vArrastre){ const dx = e.clientX - vArrastre.x, dy = e.clientY - vArrastre.y; if (!vZoom && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3){ vMovido = true; mostrarObra(vIdx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); } else regresar(); }
     vArrastre = null; return;
   }
   if (!dedos.has(e.pointerId)) return; dedos.delete(e.pointerId);
@@ -1486,6 +1603,7 @@ const soltar = e => {
   if (!vArrastre || dedos.size) return;
   const dx = e.clientX - vArrastre.x, dy = e.clientY - vArrastre.y;
   if (!vZoom && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3){ vMovido = true; mostrarObra(vIdx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }
+  else if (vMovido) regresar();
   else if (!vMovido && e.type === "pointerup" && e.target === vImg){   // dos toques seguidos sobre la ilustración
     const ahora = performance.now();
     if (ahora - vToque < 320){ vToque = 0; if (vZoom) alejar(); else zoomEn(e.clientX, e.clientY, 2.5); } else vToque = ahora;
@@ -1493,22 +1611,29 @@ const soltar = e => {
   vArrastre = null; if (vZoom) visor.classList.remove("arrastra");
 };
 vEscena.addEventListener("pointerup", soltar); vEscena.addEventListener("pointercancel", soltar);
+addEventListener("pointerup", e => { if (e.pointerType === "mouse" && vArrastre) soltar(e); });   // si se suelta fuera de la escena
 /* el alto del pie (título, descripción, precio y botón) define cuánto espacio queda para la ilustración en tablet y celular */
-const vPie = $(".visor-pie"), vTer = $("#vTer"), vTerC = $("#vTerC"), vTerB = $("#vTerB"), movil = matchMedia("(max-width:760px)"); let vPieH = 0, vTerR = 0;
-new ResizeObserver(() => { if (vTer.classList.contains("abre") || vTer.classList.contains("mueve")) return; const h = Math.ceil(vPie.getBoundingClientRect().height); if (h && h !== vPieH){ vPieH = h; visor.style.setProperty("--pieH", h + "px"); } }).observe(vPie);
-/* en celular la ficha crece hacia arriba sobre la ilustración (que no se mueve) mientras la lista sube con ella */
-function abrirTer(abre, ya){
-  cancelAnimationFrame(vTerR); vTerB.disabled = !movil.matches; vTerB.setAttribute("aria-expanded", String(abre || !movil.matches));
-  const h0 = vPie.offsetHeight, c0 = vTerC.offsetHeight, y0 = vPie.scrollTop;
-  vTer.classList.remove("mueve"); vTer.classList.toggle("abre", abre); vPie.classList.toggle("con-ter", abre); vPie.style.height = vTerC.style.height = "";
-  if (ya || reducido || !movil.matches) return;
-  const h1 = vPie.offsetHeight, c1 = vTerC.offsetHeight, y1 = abre ? Math.min(vPie.scrollHeight - vPie.clientHeight, vTer.offsetTop) : 0, t0 = performance.now(), D = 480, suave = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-  const poner = e => { vPie.style.height = h0 + (h1 - h0) * e + "px"; vTerC.style.height = c0 + (c1 - c0) * e + "px"; vPie.scrollTop = y0 + (y1 - y0) * e; };
-  vTer.classList.add("mueve"); poner(0);
-  (function paso(ahora){ const k = Math.max(0, Math.min(1, (ahora - t0) / D)); poner(suave(k)); if (k < 1) vTerR = requestAnimationFrame(paso); else { vTer.classList.remove("mueve"); vPie.style.height = vTerC.style.height = ""; } })(t0);
+const vPie = $(".visor-pie"), PLEG = [$("#vCom"), $("#vTer")], hoja = matchMedia("(max-width:1024px) and (orientation:portrait),(max-width:760px)"); let vPieH = 0, plegR = 0;
+function medirPie(){ if (PLEG.some(p => p.matches(".abre,.mueve"))) return; const h = vPie.offsetHeight; if (h && h !== vPieH){ vPieH = h; visor.style.setProperty("--pieH", h + "px"); } }
+new ResizeObserver(medirPie).observe(vPie);
+/* "Cómo comprar" y "Términos": se abren suave y la ficha se desplaza solo lo necesario para mostrarlos.
+   En tablet y celular la ficha además crece hacia arriba sobre la ilustración, que no se mueve */
+function plegar(p, abre, ya){
+  cancelAnimationFrame(plegR); const c = p.querySelector(".vp-tc"), C = PLEG.map(q => q.querySelector(".vp-tc"));
+  const h0 = vPie.offsetHeight, c0 = c.offsetHeight, y0 = vPie.scrollTop;
+  PLEG.forEach((q, i) => { q.classList.remove("mueve"); C[i].style.height = ""; }); vPie.style.height = "";
+  p.classList.toggle("abre", abre); p.querySelector("button").setAttribute("aria-expanded", String(abre)); vPie.classList.toggle("con-ter", PLEG.some(q => q.classList.contains("abre")));
+  const h1 = vPie.offsetHeight, c1 = c.offsetHeight, tope = p.offsetTop - (hoja.matches ? 0 : $(".vp-cab").offsetHeight), fin = p.offsetTop + p.offsetHeight - vPie.clientHeight;
+  const y1 = Math.max(0, Math.min(vPie.scrollHeight - vPie.clientHeight, abre ? Math.min(tope, Math.max(y0, fin)) : y0));
+  if (ya || reducido){ vPie.scrollTop = ya ? 0 : y1; return; }
+  const t0 = performance.now(), D = 480, suave = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const poner = e => { vPie.style.height = h0 + (h1 - h0) * e + "px"; c.style.height = c0 + (c1 - c0) * e + "px"; vPie.scrollTop = y0 + (y1 - y0) * e; };
+  p.classList.add("mueve"); poner(0);
+  (function paso(ahora){ const k = Math.max(0, Math.min(1, (ahora - t0) / D)); poner(suave(k)); if (k < 1) plegR = requestAnimationFrame(paso); else { p.classList.remove("mueve"); vPie.style.height = c.style.height = ""; } })(t0);
 }
-vTerB.addEventListener("click", () => abrirTer(!vTer.classList.contains("abre")));
-movil.addEventListener("change", () => abrirTer(false, true)); abrirTer(false, true);
+const cerrarPleg = () => PLEG.forEach(p => plegar(p, false, true));
+PLEG.forEach(p => p.querySelector("button").addEventListener("click", () => plegar(p, !p.classList.contains("abre"))));
+hoja.addEventListener("change", cerrarPleg); cerrarPleg();
 if (matchMedia("(pointer:coarse)").matches) $(".visor-pista").dataset.t = "visor_pista_t";
 /* Entrada y salida con el scroll, según la dirección */
 let io, ultimoY = scrollY, subiendo = false;
@@ -1537,17 +1662,22 @@ function observar(){
 
 /* cuando cambia el carrito, también se vuelve a imprimir la caja */
 const pintarBotonCompraV3 = pintarBotonCompra;
-pintarBotonCompra = function(){ pintarBotonCompraV3(); if (window.caja3d) window.caja3d.reimprimir(); };
+const firmaCaja = () => LANG + OBRAS.map(o => o.id + (o.agotada ? 2 : enCarrito(o.id) ? 1 : 0)).join();
+let relojCaja = 0;
+function cajaAlDia(){ clearTimeout(relojCaja); if (!window.caja3d || window.caja3d.firma === firmaCaja()) return;
+  const falta = ocupadoHasta - performance.now(); if (falta > 0){ relojCaja = setTimeout(cajaAlDia, falta + 30); return; } window.caja3d.alDia(); }
+pintarBotonCompra = function(){ pintarBotonCompraV3(); clearTimeout(relojCaja); relojCaja = setTimeout(cajaAlDia, 80); };
 
 /* ============ Términos y condiciones ============ */
 function listaTerminos(){ return [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<li>${t("term" + k)}</li>`).join(""); }
 function pintarTerminos(){
   $("#pcImp").textContent = t("k_ref_com"); document.querySelectorAll("[data-med]").forEach(e => { e.textContent = medida(e.dataset.med); });
   $("#teL").innerHTML = $("#vTerL").innerHTML = listaTerminos();
+  $("#vComL").innerHTML = ["k_p1", "k_p2", "k_p3"].map(k => { const [a, b] = t(k).split("|"); return `<li><b>${a}</b>${b}</li>`; }).join("");
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-terminos]")){ e.preventDefault(); $("#termD").showModal(); $("#termD").scrollTop = 0; } });
-$("#teX").addEventListener("click", () => $("#termD").close());
-$("#termD").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+$("#teX").addEventListener("click", () => salir($("#termD")));
+$("#termD").addEventListener("click", e => { if (e.target === e.currentTarget) salir(e.currentTarget); });
 
 /* ============ Idioma ============ */
 function aplicarIdioma(){
@@ -1563,7 +1693,11 @@ function aplicarIdioma(){
   pintarCarrito(); pintarTerminos();
   if (window.caja3d) window.caja3d.reimprimir();
 }
-$("#idioma").addEventListener("click", () => { LANG = LANG === "es" ? "en" : "es"; try{ sessionStorage.setItem("agrio-idioma", LANG); }catch(e){} aplicarIdioma(); moverBurbuja($("#burbujaNav"), $(`.pildora [data-s="${seccionAntes}"]`), false); });
+$("#idioma").addEventListener("click", () => { LANG = LANG === "es" ? "en" : "es"; try{ sessionStorage.setItem("agrio-idioma", LANG); }catch(e){} 
+  const pasar = () => { aplicarIdioma(); moverBurbuja($("#burbujaNav"), $(`.pildora [data-s="${seccionAntes}"]`), false); };
+  if (reducido || !document.startViewTransition || document.hidden){ pasar(); return; }
+  document.querySelectorAll(".idioma [data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+  setTimeout(() => { const v = document.startViewTransition(pasar); v.ready.catch(() => {}); v.finished.catch(() => {}); }, 60); });
 
 /* ============ Carga: el dibujo lo maneja CARGA (script junto al marcado); aquí se espera a la caja 3D y se sale ============ */
 let cajaLista = null;
@@ -2008,7 +2142,8 @@ function caraIlus(x, dib, cel){
       p.marcoGrano(x0, y, cw, altoFicha, COL.deco, 3);   // cada obra se agrupa con un borde gris granulado (sin fondo)
       zonas.push({tipo:"ficha", id:o.id, x:x0, y, w:cw, h:altoFicha, etq:""});   // la ficha entera se ilumina en salmón al seleccionar su imagen o su botón
       if (im){ const iw = im.width, ih = im.height, k = Math.min(wi / iw, (fh - 2 * PI) / ih), w = iw * k, h = ih * k; p.img(im, x0 + (cw - w) / 2, y + PI + (fh - 2 * PI - h) / 2, w, h); }
-      zonas.push({tipo:"ver", id:o.id, x:x0, y, w:cw, h:fh, etq:t("ver_grande") + ": " + o.t[LANG]});
+      const kI = im ? Math.min(wi / im.width, (fh - 2 * PI) / im.height) : 0;
+      zonas.push({tipo:"ver", id:o.id, x:x0, y, w:cw, h:fh, pw:im ? im.width * kI / cw : 1, ph:im ? im.height * kI / fh : 1, etq:t("ver_grande") + ": " + o.t[LANG]});
       // disponible: sin etiqueta; agotada: banda gris carbón translúcida cruzada, sin etiqueta
       const est = (disp ? t("k_disp") : t("k_agot")).toUpperCase();
       if (!disp && dib){
@@ -2106,7 +2241,27 @@ function imprimirCara(marco, dibujar, altoLU, wWU, texW, y0 = 0){
     const mat = impreso(new THREE.MeshStandardMaterial({map:tex, transparent:true, roughness:.7, metalness:0, ...rel, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2, clippingPlanes:[CORTE_W]}));
     const geo = new THREE.PlaneGeometry(wWU, hLU * k); recursos.push(mat, geo);
     const m = new THREE.Mesh(geo, mat); m.position.set(wWU / 2, -(y0 + top + hLU / 2) * k, 0); marco.add(m);
+    (marco.userData.hojas = marco.userData.hojas || []).push({tex, py:Math.round(top * s), w:texW, h:hPX, s});
   }
+}
+/* repinta un pedazo de la cara 2 directamente en su textura (los botones "Comprar" / "En carrito"): unos milisegundos, contra más de medio segundo de la caja completa */
+function repintarBotones(ids){
+  const gl = renderer.getContext(), hojas = marcos[2].userData.hojas, zs = cara2(document.createElement("canvas").getContext("2d"), false, G.cel).zonas;
+  for (const id of ids){
+    const z = zs.find(q => q.tipo === "comprar" && q.id === id), viva = G.zonas.find(q => q.tipo === "comprar" && q.id === id); if (!z || !viva) throw new Error("botón " + id);
+    for (const j of hojas){
+      const px = Math.max(0, Math.floor(z.x * j.s) - 6), w = Math.min(j.w - px, Math.ceil(z.w * j.s) + 12), a = Math.max(j.py, Math.floor(z.y * j.s) - 6), b = Math.min(j.py + j.h, Math.ceil((z.y + z.h) * j.s) + 6), h = b - a; if (h <= 0) continue;
+      const tx = renderer.properties.get(j.tex).__webglTexture; if (!tx) throw new Error("textura");
+      const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const x = cv.getContext("2d");
+      x.setTransform(j.s, 0, 0, j.s, -px, -a); cara2(x, true, G.cel);
+      x.setTransform(1, 0, 0, 1, -px, -(a - j.py)); x.globalCompositeOperation = "source-atop"; x.fillStyle = x.createPattern(granoTinta, "repeat"); x.globalAlpha = .16; x.fillRect(px, a - j.py, w, h);
+      renderer.state.activeTexture(gl.TEXTURE0); renderer.state.bindTexture(gl.TEXTURE_2D, tx);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, px, j.h - (a - j.py) - h, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.generateMipmap(gl.TEXTURE_2D);
+    }
+    viva.etq = z.etq; if (viva.el) viva.el.setAttribute("aria-label", z.etq);
+  }
+  renderer.state.unbindTexture(); G.forzar = performance.now() + 400;
 }
 /* el carácter pegado sobre la arista vertical entre la cara 1 y la 2: se dibuja en el plano "desdoblado"
    (s = 0 en la mitad de la curva, positivo hacia la cara 2) y cada punto se lleva a la superficie de la caja */
@@ -2673,7 +2828,7 @@ function colocarPie(){ const dentro = true, inP = panelCom.querySelector(".pc-in
 capa.addEventListener("click", e => {
   const b = e.target.closest(".zona"); if (!b) return; const z = G.zonas[+b.dataset.i];
   // la posición de la ilustración se guarda ahora: al comprar, la caja se vuelve a imprimir y las zonas se rehacen
-  const imgFalsa = id => { const zi = G.zonas.find(q => q.tipo === "ver" && q.id === id), r = zi && zi.rect ? {...zi.rect} : b.getBoundingClientRect(); return {getBoundingClientRect:() => r}; };
+  const imgFalsa = id => { const r = window.caja3d.rectObra(id) || b.getBoundingClientRect(); return {getBoundingClientRect:() => r}; };
   if (z.tipo === "com") irA(G.S.form);
   else if (z.tipo === "ver") abrirVisor(z.id, imgFalsa(z.id));
   else if (z.tipo === "comprar") comprar(obra(z.id), imgFalsa(z.id));
@@ -2951,6 +3106,7 @@ function marcarSeccion(s){
   let sec = s > G.S.gira && luMedio > G.marcas.ilu ? "ilustraciones" : "inicio";
   if (s >= G.S.com + G.S.A * .35) sec = "comisiones";
   html.classList.toggle("en-com", sec === "comisiones");
+  if (rumbo){ if (sec !== rumbo && (enViaje || Math.abs(recorrido() - s) > 2)) return; rumbo = null; }
   if (sec !== seccionActual){ seccionActual = sec; marcar(); }
 }
 /* ---------- La apertura, la caída y el panel: todo depende del scroll, así que al subir se devuelve ---------- */
@@ -3067,14 +3223,15 @@ function moverPlacas(){
   else { puntosCarr.classList.remove("ver"); puntosCarr.style.opacity = 0; }
 
 }
-let tPrev = 0, pDib = -1e9, forzarHasta = 0;
+let tPrev = 0, pDib = -1e9, forzarHasta = 0, tamHasta = 0; addEventListener("resize", () => { tamHasta = performance.now() + 1500; });
 ["resize", "click", "keydown", "touchend", "pointerup", "wheel"].forEach(ev => addEventListener(ev, () => { forzarHasta = performance.now() + 1500; }, {passive:true}));
 if (window.visualViewport) ["resize", "scroll"].forEach(ev => visualViewport.addEventListener(ev, () => { forzarHasta = performance.now() + 800; }));
 function cuadro(now){
   const dt = Math.min(64, now - (tPrev || now)); tPrev = now;
   const meta = recorrido(), k = reducido ? 1 : 1 - Math.pow(.9, dt / 16.7);
   pVista += (meta - pVista) * k; if (Math.abs(meta - pVista) < .3) pVista = meta;
-  const sV = pVista, quieto = Math.abs(sV - pDib) < .01 && !COM.flotando && entrada >= 1 && now > Math.max(forzarHasta, G.forzar || 0);
+  const tapada = !!document.querySelector("dialog[open]");
+  const sV = pVista, quieto = Math.abs(sV - pDib) < .01 && (tapada || !COM.flotando) && entrada >= 1 && now > Math.max(tapada ? tamHasta : forzarHasta, G.forzar || 0);
   if (G.poses && !quieto){
     pDib = sV;
     ponerPose(poseActual(sV)); ajustarLargo(sV); CAJA_INV.value.copy(caja.matrixWorld).invert(); animarCom(sV);
@@ -3088,21 +3245,23 @@ function cuadro(now){
   requestAnimationFrame(cuadro);
 }
 
-/* ---------- Navegación de la cápsula ---------- */
+/* ---------- Navegación de la cápsula: la burbuja va directo al destino mientras la caja hace el recorrido ---------- */
+let rumbo = null, enViaje = false;
+function rumboA(sec, meta){ rumbo = sec; if (seccionActual !== sec){ seccionActual = sec; marcar(); } irA(meta); }
 document.querySelectorAll(".pildora [data-s]").forEach(a => a.addEventListener("click", ev => {
   ev.preventDefault();
-  const s = a.dataset.s; irA(s === "inicio" ? 0 : s === "comisiones" ? G.S.titulo : G.S.gira + G.marcas.ilu * G.k * G.ppw - innerHeight * .08);
+  const s = a.dataset.s; rumboA(s, s === "inicio" ? 0 : s === "comisiones" ? G.S.titulo : G.S.gira + G.marcas.ilu * G.k * G.ppw - innerHeight * .08);
 }));
 /* el botón Comisiones (y cualquier enlace a #comisiones) baja hasta la sección; la caja hace su giro en el camino */
-document.addEventListener("click", e => { const a = e.target.closest('a[href="#comisiones"]'); if (!a || a.closest(".pildora")) return; e.preventDefault(); irA(G.S.titulo); });
+document.addEventListener("click", e => { const a = e.target.closest('a[href="#comisiones"]'); if (!a || a.closest(".pildora")) return; e.preventDefault(); rumboA("comisiones", G.S.titulo); });
 let viaje = 0;
 function irA(meta){
   if (reducido){ scrollTo(0, meta); return; }
-  const y0 = scrollY, d = meta - y0, D = Math.min(2600, Math.max(900, Math.abs(d) * .45)), t0 = performance.now(), id = ++viaje;
+  enViaje = true; const y0 = scrollY, d = meta - y0, D = Math.min(2600, Math.max(900, Math.abs(d) * .45)), t0 = performance.now(), id = ++viaje;
   const curva = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-  (function paso(now){ if (id !== viaje) return; const k = Math.min(1, (now - t0) / D); scrollTo(0, y0 + d * curva(k)); if (k < 1) requestAnimationFrame(paso); })(t0);
+  (function paso(now){ if (id !== viaje) return; const k = Math.min(1, (now - t0) / D); scrollTo(0, y0 + d * curva(k)); if (k < 1) requestAnimationFrame(paso); else enViaje = false; })(t0);
 }
-["wheel", "touchstart", "keydown"].forEach(ev => addEventListener(ev, () => { viaje++; }, {passive:true}));
+["wheel", "touchstart", "keydown"].forEach(ev => addEventListener(ev, () => { viaje++; enViaje = false; rumbo = null; }, {passive:true}));
 
 /* ---------- Tamaño y arranque ---------- */
 function medirLienzo(){ medirVista(); DPR = Math.min(devicePixelRatio || 1, MAXDPR); zoomK = ""; ajustarNitidez(); }
@@ -3159,7 +3318,13 @@ async function iniciar(){
   if (CARACTER){ CARACTER_GASTADO = gastar(CARACTER, 1); CARACTER_BORRADO = gastar(CARACTER, 2); CURITA = gastar(dibujarCurita(), 1); }   // los desgastes también
   medirLienzo(); construir(); resolver();
   window.caja3d = {
-    reimprimir(){ construir(); resolver(); },
+    firma:firmaCaja(), reimprimir(){ construir(); resolver(); this.firma = firmaCaja(); },
+    alDia(){   // solo cambió el carrito: se repintan los botones; si cambió algo más (idioma, obras), la caja entera
+      const a = this.firma.slice(2).split(","), n = firmaCaja(), b = n.slice(2).split(","), sin = v => v.replace(/[01]$/, "");
+      if (this.firma.slice(0, 2) !== n.slice(0, 2) || a.length !== b.length || a.some((v, i) => sin(v) !== sin(b[i]))) return this.reimprimir();
+      try { repintarBotones(b.filter((v, i) => v !== a[i]).map(sin)); this.firma = n; } catch(e){ console.warn(e); this.reimprimir(); }
+    },
+    rectObra(id){ const z = G.zonas.find(q => q.tipo === "ver" && q.id === id); if (!z || !z.rect) return null; const q = z.rect, w = q.width * z.pw, h = q.height * z.ph, l = q.left + (q.width - w) / 2, tp = q.top + (q.height - h) / 2; return {left:l, top:tp, right:l + w, bottom:tp + h, width:w, height:h}; },   // dónde se ve la obra en la pantalla
     entrar(sin){ if (sin || reducido){ entrada = 1; return; } const t0 = performance.now(), D = 1900; (function f(now){ entrada = Math.min(1, (now - t0) / D); if (entrada < 1) requestAnimationFrame(f); })(t0); }
   };
   window.__caja = {G, COM, renderer, escena, camara, poseActual, ponerPose, proyectar, puntoCara, setEntrada:v => { entrada = v; }};   // para pruebas
