@@ -568,7 +568,7 @@ html.modo-abajo .com-reglas ol{grid-template-columns:1fr}
   box-shadow:0 22px 50px -14px rgba(28,28,29,.24),inset 0 1px 0 rgba(255,255,255,.8);padding:clamp(20px,2.4vw,30px) clamp(18px,2.4vw,30px) clamp(20px,2.4vw,28px)}
 #panelCom h2{margin:0 0 8px;color:#C6647E}
 .panel-com .pc-sub{color:#3a3a3b}
-.panel-com .pc-grupo legend,.panel-com .pc-campo>span{color:#55565a}
+.panel-com .pc-grupo legend,.panel-com .pc-ley,.panel-com .pc-campo>span{color:#55565a}
 .panel-com .pc-campo input,.panel-com .pc-campo textarea{border-color:rgba(28,28,29,.16);background:rgba(255,255,255,.62);color:#1C1C1D}
 .panel-com .pc-campo input::placeholder,.panel-com .pc-campo textarea::placeholder{color:rgba(28,28,29,.42)}
 .panel-com .pc-campo input:focus,.panel-com .pc-campo textarea:focus{border-color:#C6647E;box-shadow:0 0 0 1px #C6647E}
@@ -717,13 +717,14 @@ html.com-cerradas .papel-com .panel-com{text-align:center}
 .papel-com .pc-in{display:block}
 .papel-com #panelCom h2{margin:0 0 4px}
 .papel-com .pc-sub{margin:0 0 16px}
-.papel-com:not(.pf-cel) #pcForm{grid-template-columns:1fr 1fr auto;column-gap:18px;align-items:end}
+.papel-com:not(.pf-cel) #pcForm{column-gap:18px;align-items:end}
 .papel-com:not(.pf-cel) #pcForm>.f-nom{grid-column:1;grid-row:1}
 .papel-com:not(.pf-cel) #pcForm>.f-cor{grid-column:2;grid-row:1}
-.papel-com:not(.pf-cel) #pcForm>.f-for{grid-column:3;grid-row:1}
-.papel-com:not(.pf-cel) #pcForm>.f-esp{grid-row:2}
-.papel-com:not(.pf-cel) #pcForm>.f-env{grid-column:1;grid-row:3;margin-top:4px}
-.papel-com:not(.pf-cel) #pcForm>.f-ref{grid-column:2 / -1;grid-row:3;margin:4px 0 0;align-self:center}
+.papel-com:not(.pf-cel) #pcForm>.f-fmt{grid-column:1;grid-row:2}
+.papel-com:not(.pf-cel) #pcForm>.f-for{grid-column:2;grid-row:2}
+.papel-com:not(.pf-cel) #pcForm>.f-esp{grid-row:3}
+.papel-com:not(.pf-cel) #pcForm>.f-env{grid-column:1;grid-row:4;margin-top:4px}
+.papel-com:not(.pf-cel) #pcForm>.f-ref{grid-column:2 / -1;grid-row:4;margin:4px 0 0;align-self:center}
 .papel-com.pf-cel #pcForm{grid-column:1;grid-row:auto}
 .papel-com #panelCom h2{font-size:var(--fh,42px);color:#C6647E}
 .papel-com .pc-campo input,.papel-com .pc-campo textarea{background:#F8F5EE;border:1.6px solid #1C1C1D;border-radius:14px 9px 12px 10px/10px 13px 9px 14px}
@@ -736,7 +737,7 @@ html.com-cerradas .papel-com .panel-com{text-align:center}
 .panel-com h2{margin:0 46px 8px 0;font:900 clamp(30px,2.6vw,38px)/.95 var(--cond);text-transform:uppercase;letter-spacing:.005em;color:#E68AA1}
 .pc-sub{margin:0 0 16px;color:#B9B8B4;font-size:13.5px}
 .pc-grupo{margin:0 0 14px;padding:0;border:0;min-width:0}
-.pc-grupo legend,.pc-campo>span{display:block;margin:0 0 6px;padding:0;font:600 11px/1.3 var(--texto);letter-spacing:.07em;text-transform:uppercase;color:#A3A4A6}
+.pc-grupo legend,.pc-ley,.pc-campo>span{display:block;margin:0 0 6px;padding:0;font:600 11px/1.3 var(--texto);letter-spacing:.07em;text-transform:uppercase;color:#A3A4A6}
 .pc-campo{display:block;margin:0 0 14px}
 .pc-campo input,.pc-campo textarea{box-sizing:border-box;width:100%;margin:0;padding:11px 13px;border:1px solid rgba(242,240,235,.24);border-radius:10px;background:rgba(255,255,255,.035);color:#F2F0EB;font:16px/1.4 var(--texto);outline:none;-webkit-appearance:none;appearance:none}
 .pc-campo textarea{min-height:104px;resize:vertical}
@@ -746,6 +747,11 @@ html.com-cerradas .papel-com .panel-com{text-align:center}
 .pc-campo .falta::placeholder{color:#ff9db1}
 .pc-chips{display:flex;flex-wrap:wrap;gap:7px}
 .pc-chip{margin:0;padding:8px 14px;border:1px solid rgba(242,240,235,.3);border-radius:999px;background:transparent;color:#E6E4DF;font:600 13.5px/1.2 var(--texto);cursor:pointer}
+.f-fmt .vrad button{min-height:46px;color:#46464a}
+.f-fmt .vrad button::before{box-shadow:inset 0 0 0 1.6px #1C1C1D}
+.f-fmt .vrad button:hover::before{box-shadow:inset 0 0 0 2.4px #1C1C1D}
+.f-fmt .vrad button[aria-checked="true"]{color:#1C1C1D}
+.f-fmt .vrad button[aria-checked="true"]::before{box-shadow:inset 0 0 0 6px #C6647E}
 .f-for .pc-chips{flex-wrap:nowrap;gap:16px}
 .papel-com .f-for .pc-chip[data-v]{display:flex;align-items:center;gap:8px;min-height:46px;padding:0;border:0;background:none;color:#1C1C1D;white-space:nowrap}
 .f-for .pc-chip b{display:grid;place-items:center;min-width:50px;min-height:36px;border:1.6px solid #1C1C1D;border-radius:18px 14px 17px 15px/15px 18px 14px 17px;font-size:14px;transition:background-color .15s,color .15s}
@@ -873,8 +879,9 @@ window.CARGA = (() => {
     <form id="pcForm" novalidate>
       <label class="pc-campo f-nom"><span data-t="f_nombre"></span><input name="nombre" type="text" autocomplete="name"></label>
       <label class="pc-campo f-cor"><span data-t="f_correo"></span><input name="correo" type="email" autocomplete="email" inputmode="email"></label>
-      <fieldset class="pc-grupo f-for"><legend data-t="f_formato2"></legend><div class="pc-chips" data-grupo="formato">
-        <button type="button" class="pc-chip" data-v="imp" aria-pressed="true"><b data-t="fmc_imp"></b><small data-med="A4"></small></button><button type="button" class="pc-chip" data-v="imp3" aria-pressed="false"><b data-t="fmc_imp3"></b><small data-med="A3"></small></button>
+      <div class="pc-grupo f-fmt"><span class="pc-ley" id="pcFmtT" data-t="v_formato"></span><div class="vrad" id="pcFmt" role="radiogroup" aria-labelledby="pcFmtT"><button type="button" role="radio" data-f="dig" aria-checked="true" data-t="f_dig"></button><button type="button" role="radio" data-f="imp" aria-checked="false" tabindex="-1" data-t="f_imp"></button></div></div>
+      <fieldset class="pc-grupo f-for"><legend data-t="v_tam"></legend><div class="pc-chips" data-grupo="tamano">
+        <button type="button" class="pc-chip" data-v="A4" aria-pressed="true"><b data-t="fmc_imp"></b><small data-med="A4"></small></button><button type="button" class="pc-chip" data-v="A3" aria-pressed="false"><b data-t="fmc_imp3"></b><small data-med="A3"></small></button>
       </div></fieldset>
       <label class="pc-campo f-esp"><span data-t="f_specs"></span><textarea name="specs" rows="3" data-t-ph="ph_specs"></textarea></label>
       <button class="pc-enviar f-env" type="submit" data-t="f_enviar2"></button>
@@ -991,7 +998,7 @@ const TEC = {es:"Ilustración digital", en:"Digital illustration"};
 
 /* ============ Textos ES / EN ============ */
 const T = {
-es:{doc:"Agrio Art · Ilustraciones", secciones:"Secciones", nav_ini:"Inicio", ver_grande:"Ver en grande", anterior:"Anterior", siguiente:"Siguiente", visor_pista:"Toca la ilustración para acercar · ← → para pasar", visor_pista_t:"Pellizca con dos dedos para acercar · desliza para pasar", nav_ilu:"Ilustraciones", cerrar:"Cerrar", oficio1:"Tattoo artist", oficio2:"Ilustrador", bajar:"Baja ↓", ver_com:"¿Algo hecho para ti? Comisiones", nav_com:"Comisiones", f_correo:"Tu correo", f_encuadre:"Tipo de encuadre", f_specs:"Especificaciones", ph_specs:"Concepto, referencias y ese toque ácido o retorcido que buscas…", f_formato2:"Tamaño · digital o impresa", fmc_imp:"A4", fmc_imp3:"A3", f_enviar2:"Enviar solicitud", form_sub2:"Tu solicitud me llega por correo; te respondo con el precio final, la fecha y el código QR de pago. El encargo se confirma al pagar el 50 %.", f_enviando:"Enviando tu solicitud…", f_ok:"¡Listo! Ya recibí tu solicitud. Te respondo a tu correo.", f_error:"No se pudo enviar. Intenta de nuevo en un momento.", f_sin_correo:"El envío por correo aún no está configurado.", e_correo_mal:"Escribe un correo válido.", mail_asunto:"Nueva solicitud de comisión de {n}", pie_agrio:"Soy Agrio, artista de Bogotá, Colombia. Mi arte llega a lo análogo, creando conceptos profundos; a lo digital, siendo divertido y sarcástico; y hasta el tatuaje, plasmando ideas en proyectos completos y de calidad.", e_correo:"Escribe tu correo.", k_elegir:"Elegir este encargo →", nav_sob:"Sobre mí",
+es:{doc:"Agrio Art · Ilustraciones", secciones:"Secciones", nav_ini:"Inicio", ver_grande:"Ver en grande", anterior:"Anterior", siguiente:"Siguiente", visor_pista:"Toca la ilustración para acercar · ← → para pasar", visor_pista_t:"Pellizca con dos dedos para acercar · desliza para pasar", nav_ilu:"Ilustraciones", cerrar:"Cerrar", oficio1:"Tattoo artist", oficio2:"Ilustrador", bajar:"Baja ↓", ver_com:"¿Algo hecho para ti? Comisiones", nav_com:"Comisiones", f_correo:"Tu correo", f_encuadre:"Tipo de encuadre", f_specs:"Especificaciones", ph_specs:"Concepto, referencias y ese toque ácido o retorcido que buscas…",  fmc_imp:"A4", fmc_imp3:"A3", f_enviar2:"Enviar solicitud", form_sub2:"Tu solicitud me llega por correo; te respondo con el precio final, la fecha y el código QR de pago. El encargo se confirma al pagar el 50 %.", f_enviando:"Enviando tu solicitud…", f_ok:"¡Listo! Ya recibí tu solicitud. Te respondo a tu correo.", f_error:"No se pudo enviar. Intenta de nuevo en un momento.", f_sin_correo:"El envío por correo aún no está configurado.", e_correo_mal:"Escribe un correo válido.", mail_asunto:"Nueva solicitud de comisión de {n}", pie_agrio:"Soy Agrio, artista de Bogotá, Colombia. Mi arte llega a lo análogo, creando conceptos profundos; a lo digital, siendo divertido y sarcástico; y hasta el tatuaje, plasmando ideas en proyectos completos y de calidad.", e_correo:"Escribe tu correo.", k_elegir:"Elegir este encargo →", nav_sob:"Sobre mí",
  ilu_pre:"Obra disponible", ilu_t:"Ilustraciones",
  ilu_intro:"Cada ilustración es una obra original mía. Si la que te gusta está agotada, escríbeme por WhatsApp.",
  enc_pre:"Encargos personalizados", enc_t:"¿Quieres una ilustración solo para ti?", enc_txt:"Busto, cuerpo entero o un mundo agrio completo. Cuéntame tu idea y yo la dibujo.", enc_btn:"Pide tu comisión", libro:"Libro de ilustraciones", anterior:"Ilustración anterior", siguiente:"Ilustración siguiente", ir_a:"Ir a",
@@ -1024,7 +1031,7 @@ es:{doc:"Agrio Art · Ilustraciones", secciones:"Secciones", nav_ini:"Inicio", v
  wa_hola:"Hola Agrio, vi tu web y quiero hablar contigo.", wa_consultar:"Hola Agrio, me interesa la ilustración «{t}», que aparece agotada.",
 
  wa_com:"Hola Agrio, soy {n} y quiero pedirte una comisión.", wa_cat:"Encargo", wa_idea:"Idea", wa_ref:"Referencias", wa_formato:"Formato", wa_fecha:"Fecha ideal", wa_contacto:"Contacto"},
-en:{doc:"Agrio Art · Illustrations", secciones:"Sections", nav_ini:"Home", ver_grande:"View larger", anterior:"Previous", siguiente:"Next", visor_pista:"Tap the illustration to zoom in · ← → to browse", visor_pista_t:"Pinch with two fingers to zoom · swipe to browse", nav_ilu:"Illustrations", cerrar:"Close", oficio1:"Tattoo artist", oficio2:"Illustrator", bajar:"Scroll ↓", ver_com:"Something made for you? Commissions", nav_com:"Commissions", f_correo:"Your email", f_encuadre:"Framing", f_specs:"Specifications", ph_specs:"Concept, references and that sour or twisted touch you're after…", f_formato2:"Size · digital or print", fmc_imp:"A4", fmc_imp3:"A3", f_enviar2:"Send request", form_sub2:"Your request reaches me by email; I'll reply with the final price, the date and a payment QR code. The commission is confirmed once 50% is paid.", f_enviando:"Sending your request…", f_ok:"Done! I got your request. I'll reply by email.", f_error:"It couldn't be sent. Please try again in a moment.", f_sin_correo:"Email sending isn't set up yet.", e_correo_mal:"Enter a valid email.", mail_asunto:"New commission request from {n}", pie_agrio:"I'm Agrio, an artist from Bogotá, Colombia. My art reaches the analog, creating deep concepts; the digital, being fun and sarcastic; and even tattooing, turning ideas into complete, high-quality projects.", e_correo:"Enter your email.", k_elegir:"Choose this one →", nav_sob:"About me",
+en:{doc:"Agrio Art · Illustrations", secciones:"Sections", nav_ini:"Home", ver_grande:"View larger", anterior:"Previous", siguiente:"Next", visor_pista:"Tap the illustration to zoom in · ← → to browse", visor_pista_t:"Pinch with two fingers to zoom · swipe to browse", nav_ilu:"Illustrations", cerrar:"Close", oficio1:"Tattoo artist", oficio2:"Illustrator", bajar:"Scroll ↓", ver_com:"Something made for you? Commissions", nav_com:"Commissions", f_correo:"Your email", f_encuadre:"Framing", f_specs:"Specifications", ph_specs:"Concept, references and that sour or twisted touch you're after…",  fmc_imp:"A4", fmc_imp3:"A3", f_enviar2:"Send request", form_sub2:"Your request reaches me by email; I'll reply with the final price, the date and a payment QR code. The commission is confirmed once 50% is paid.", f_enviando:"Sending your request…", f_ok:"Done! I got your request. I'll reply by email.", f_error:"It couldn't be sent. Please try again in a moment.", f_sin_correo:"Email sending isn't set up yet.", e_correo_mal:"Enter a valid email.", mail_asunto:"New commission request from {n}", pie_agrio:"I'm Agrio, an artist from Bogotá, Colombia. My art reaches the analog, creating deep concepts; the digital, being fun and sarcastic; and even tattooing, turning ideas into complete, high-quality projects.", e_correo:"Enter your email.", k_elegir:"Choose this one →", nav_sob:"About me",
  ilu_pre:"Available work", ilu_t:"Illustrations",
  ilu_intro:"Every illustration is an original work of mine. If the one you like is sold out, message me on WhatsApp.",
  enc_pre:"Custom work", enc_t:"Want an illustration made just for you?", enc_txt:"A bust, a full body or a whole sour world. Tell me your idea and I'll draw it.", enc_btn:"Request a commission", libro:"Illustration book", anterior:"Previous illustration", siguiente:"Next illustration", ir_a:"Go to",
@@ -2597,7 +2604,7 @@ function construir(){
 
 /* ---------- Zonas tocables sobre lo impreso (botones reales, alineados con la caja) ---------- */
 const capa = document.getElementById("zonas");
-const FORM = {nombre:"", correo:"", encuadre:"", specs:"", formato:"imp"};   // encuadre: solo si se eligió una tarjeta   // lo escrito se conserva al reimprimir la caja
+const FORM = {nombre:"", correo:"", encuadre:"", specs:"", formato:"dig", tam:"A4"};   // encuadre: solo si se eligió una tarjeta   // lo escrito se conserva al reimprimir la caja
 function armarZonas(){
   capa.innerHTML = "";
   G.zonas.forEach((z, i) => {
@@ -2634,11 +2641,11 @@ async function enviarSolicitud(){
   if (!CORREO_SOLICITUDES && !nube){ avisar(t("f_sin_correo")); return; }
   enviando = true; avisar(t("f_enviando"));
   const datos = {_subject:t("mail_asunto", {n:FORM.nombre.trim()}), _template:"table", _captcha:"false", _replyto:FORM.correo.trim(),
-    Nombre:FORM.nombre.trim(), Correo:FORM.correo.trim(), Especificaciones:FORM.specs.trim(), Formato:t("fmc_" + FORM.formato)};
+    Nombre:FORM.nombre.trim(), Correo:FORM.correo.trim(), Especificaciones:FORM.specs.trim(), Formato:t("f_" + FORM.formato), "Tamaño":FORM.tam};
   if (FORM.encuadre) datos["Encargo elegido"] = t("c" + FORM.encuadre + "_n");
   try {
     if (nube){ const rr = await fetch(NU.url + "/rest/v1/rpc/crear_solicitud", {method:"POST", headers:{...cabNube(NU.clave), "Content-Type":"application/json"},
-      body:JSON.stringify({p_nombre:FORM.nombre.trim(), p_correo:FORM.correo.trim(), p_encargo:+FORM.encuadre, p_formato:null, p_tamano:FORM.formato === "imp3" ? "A3" : "A4", p_especificaciones:FORM.specs.trim(), p_idioma:LANG})}); if (!rr.ok) throw new Error("panel"); }
+      body:JSON.stringify({p_nombre:FORM.nombre.trim(), p_correo:FORM.correo.trim(), p_encargo:+FORM.encuadre, p_formato:FORM.formato, p_tamano:FORM.tam, p_especificaciones:FORM.specs.trim(), p_idioma:LANG})}); if (!rr.ok) throw new Error("panel"); }
     if (CORREO_SOLICITUDES){ const r = await fetch(`https://formsubmit.co/ajax/${CORREO_SOLICITUDES}`, {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body:JSON.stringify(datos)});
       const j = await r.json().catch(() => ({})); if (!r.ok || String(j.success) !== "true") throw new Error("envío"); }
     avisar(t("f_ok")); FORM.nombre = FORM.correo = FORM.specs = ""; ["nombre", "correo", "specs"].forEach(k => { campo(k).value = ""; }); elegirEncargo("", true);
@@ -2650,7 +2657,10 @@ const panelCom = document.getElementById("panelCom"), pieCom = document.getEleme
 document.getElementById("pcForm").addEventListener("submit", ev => { ev.preventDefault(); enviarSolicitud(); });
 document.querySelectorAll("#pcForm input, #pcForm textarea").forEach(el => el.addEventListener("input", () => { FORM[el.name] = el.value; el.classList.remove("falta"); el.removeAttribute("aria-invalid"); }));
 document.querySelectorAll('[data-grupo="encuadre"] .pc-chip').forEach(c => c.addEventListener("click", () => elegirEncargo(c.dataset.v, false)));
-document.querySelectorAll('[data-grupo="formato"] .pc-chip').forEach(c => c.addEventListener("click", () => { FORM.formato = c.dataset.v; document.querySelectorAll('[data-grupo="formato"] .pc-chip').forEach(o => o.setAttribute("aria-pressed", String(o === c))); }));
+const pcFmt = document.getElementById("pcFmt");
+pcFmt.addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; FORM.formato = b.dataset.f; [...pcFmt.children].forEach(o => { o.setAttribute("aria-checked", String(o === b)); o.tabIndex = o === b ? 0 : -1; }); });
+pcFmt.addEventListener("keydown", e => { if (!/^Arrow/.test(e.key)) return; e.preventDefault(); e.stopPropagation(); const b = [...pcFmt.children].find(o => o.dataset.f !== FORM.formato); b.click(); b.focus(); });
+document.querySelectorAll('[data-grupo="tamano"] .pc-chip').forEach(c => c.addEventListener("click", () => { FORM.tam = c.dataset.v; document.querySelectorAll('[data-grupo="tamano"] .pc-chip').forEach(o => o.setAttribute("aria-pressed", String(o === c))); }));
 const escribiendo = () => { const a = document.activeElement; return !!(a && panelCom.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName)); };
 // en pantallas táctiles, al escribir se sube la página para que el campo quede arriba del teclado
 panelCom.addEventListener("focusin", e => { if (!TACTIL || !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
