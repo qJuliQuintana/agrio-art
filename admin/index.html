@@ -580,7 +580,7 @@ const est = e => ESTADOS.find(x => x[0] === e) || ESTADOS[0];
 const etq = e => `<span class="etq ${est(e)[0]}">${est(e)[1]}</span>`;
 const TAMANOS = {A4:"A4 · 21 × 29,7 cm", A3:"A3 · 29,7 × 42 cm"};
 const ABIERTO = {n:4, nombre_es:"Proyecto abierto", nombre_en:"Open project", descripcion_es:"Para una idea que no cabe en las otras tres. Acuerdo el precio contigo, según tu presupuesto.", descripcion_en:"For an idea that doesn't fit the other three. I agree the price with you, around your budget.", punto1_es:"Alcance definido contigo", punto1_en:"Scope defined with you", punto2_es:"Presupuesto superior al de Mundo agrio", punto2_en:"Budget above Sour world", precio:0, a_convenir:true, destacado:false};
-const PRECIO_MIN = 50000;   // ninguna ilustración se vende por menos
+const PRECIO_MIN = 40000;   // ninguna ilustración se vende por menos
 const FORMATOS = {dig:"Digital", imp:tr("Impreso", "Printed")};
 
 /* ---------- datos: base real (Supabase) o demostración (este navegador) ---------- */
@@ -591,11 +591,11 @@ function semilla(){
   const ahora = Date.now(), dia = 864e5, c1 = uid(), c2 = uid(), c3 = uid(), c4 = uid(), f = n => new Date(ahora + n * dia).toISOString(), p1 = uid(), p2 = uid(), p3 = uid(), p4 = uid();
   const o = (id, orden, nes, nen, des, den, precio, agotada) => ({id, orden, nombre_es:nes, nombre_en:nen, descripcion_es:des, descripcion_en:den, precio, agotada:!!agotada, imagen_url:null, visible:true});
   return {
-    obras:[o("tigre", 1, "Tigre", "Tiger", "Un tigre morado con alas de insecto. Es la única obra a color.", "A purple tiger with insect wings. It's the only piece in color.", 50000),
-      o("oni", 2, "Máscara oni", "Oni mask", "Un oni entre máscaras, cuentas y tinta roja.", "An oni among masks, beads and red ink.", 50000),
-      o("humo", 3, "Humo blanco", "White smoke", "Una mujer de pelo blanco fuma frente a la boca de la bestia.", "A white-haired woman smokes in front of the beast's mouth.", 50000, true),
-      o("katana", 4, "Katana", "Katana", "Un pequeño guerrero de capa negra, con su katana y las medias caídas.", "A small warrior in a black cape, with his katana and slouchy socks.", 50000),
-      o("espinas", 5, "Espinas", "Thorns", "Entre espinas y flores, con curitas y lágrimas.", "Among thorns and flowers, with band-aids and tears.", 50000)],
+    obras:[o("tigre", 1, "Tigre", "Tiger", "Un tigre morado con alas de insecto. Es la única obra a color.", "A purple tiger with insect wings. It's the only piece in color.", 40000),
+      o("oni", 2, "Máscara oni", "Oni mask", "Un oni entre máscaras, cuentas y tinta roja.", "An oni among masks, beads and red ink.", 40000),
+      o("humo", 3, "Humo blanco", "White smoke", "Una mujer de pelo blanco fuma frente a la boca de la bestia.", "A white-haired woman smokes in front of the beast's mouth.", 40000, true),
+      o("katana", 4, "Katana", "Katana", "Un pequeño guerrero de capa negra, con su katana y las medias caídas.", "A small warrior in a black cape, with his katana and slouchy socks.", 40000),
+      o("espinas", 5, "Espinas", "Thorns", "Entre espinas y flores, con curitas y lágrimas.", "Among thorns and flowers, with band-aids and tears.", 40000)],
     comision_tipos:[
       {n:1, nombre_es:"Primer plano", nombre_en:"Close-up", descripcion_es:"Retrato de cabeza y hombros con fondo sencillo. Ideal para un avatar, un regalo o tu propio monstruo.", descripcion_en:"Head and shoulders portrait with a simple background. Great for an avatar, a gift or your own monster.", punto1_es:"Una persona o personaje", punto1_en:"One person or character", punto2_es:"Fondo plano o con textura", punto2_en:"Plain or textured background", precio:200000, precio_max:350000, dias:7, destacado:false},
       {n:2, nombre_es:"Cuerpo entero", nombre_en:"Full body", descripcion_es:"Un personaje completo, de pies a cabeza, con fondo sencillo. La forma más agria de verte dibujado.", descripcion_en:"A complete character, head to toe, with a simple background. The sourest way to get drawn.", punto1_es:"Personaje completo con su pose", punto1_en:"Full character with a pose", punto2_es:"Fondo sencillo y detalles de tu historia", punto2_en:"Simple background and details of your story", precio:400000, precio_max:500000, dias:14, destacado:true},
@@ -612,12 +612,12 @@ function semilla(){
       {id:uid(), numero:5, tipo:"compra", estado:"finalizado", cliente_id:c2, obra_id:"katana", formato:"imp", tamano:"A4", monto:60000, pago:"pagado", pagado_en:f(-22), notas:"", creado:f(-22)},
       {id:uid(), numero:6, tipo:"compra", estado:"finalizado", cliente_id:c4, obra_id:"espinas", formato:"imp", tamano:"A4", monto:60000, pago:"pagado", pagado_en:f(-14), notas:"", creado:f(-14)},
       {id:uid(), numero:7, tipo:"comision", estado:"proceso", cliente_id:c4, comision_n:3, formato:"imp", tamano:"A4", especificaciones:"Ejemplo: dos personajes en un mercado nocturno.", monto:750000, pago:"pagado", pagado_en:f(-25), fecha_entrega:f(-2).slice(0, 10), notas:"", creado:f(-27)},
-      {id:uid(), numero:8, tipo:"compra", estado:"finalizado", cliente_id:c1, obra_id:"katana", formato:"dig", tamano:"A4", monto:50000, pago:"pagado", pagado_en:f(-6), notas:"", creado:f(-6)},
+      {id:uid(), numero:8, tipo:"compra", estado:"finalizado", cliente_id:c1, obra_id:"katana", formato:"dig", tamano:"A4", monto:40000, pago:"pagado", pagado_en:f(-6), notas:"", creado:f(-6)},
       {id:uid(), numero:9, tipo:"comision", estado:"finalizado", cliente_id:c2, comision_n:1, formato:"imp", tamano:"A4", especificaciones:"Ejemplo: retrato con máscara.", monto:250000, pago:"pagado", pagado_en:f(-30), notas:"", creado:f(-33)},
       {id:uid(), numero:10, tipo:"compra", estado:"espera", cliente_id:c3, obra_id:"oni", formato:"imp", tamano:"A4", monto:null, pago:"proceso", envio:"Calle de ejemplo 12, Bogotá", notas:"Pedido desde la web (es). Precio desde que vio: $60.000", creado:f(0)},
-      {id:uid(), numero:11, tipo:"compra", estado:"finalizado", cliente_id:c4, obra_id:"espinas", formato:"dig", tamano:"A4", monto:50000, pago:"pagado", pagado_en:f(-40), notas:"", creado:f(-40)}],
+      {id:uid(), numero:11, tipo:"compra", estado:"finalizado", cliente_id:c4, obra_id:"espinas", formato:"dig", tamano:"A4", monto:40000, pago:"pagado", pagado_en:f(-40), notas:"", creado:f(-40)}],
     pedido_eventos:[{id:uid(), pedido_id:p1, estado:"espera", nota:"Solicitud recibida desde la web", creado:new Date(ahora - 18 * dia).toISOString()}, {id:uid(), pedido_id:p1, estado:"proceso", nota:"", creado:new Date(ahora - 10 * dia).toISOString()}],
-    v:7
+    v:8
   };
 }
 const VIEJOS = {nueva:"espera", cotizada:"espera", pendiente:"espera", cancelada:"espera", anticipo:"proceso", boceto:"proceso", pagada:"proceso", enviada:"proceso", entregada:"finalizado"};
@@ -633,11 +633,12 @@ function migrar(d){   // datos de una demostración anterior
     const nuevo = {1:{precio:200000, precio_max:350000, dias:7}, 2:{precio:400000, precio_max:500000, dias:14}, 3:{precio:500000, dias:14, dias_minimo:true}};
     d.comision_tipos.forEach(x => Object.assign(x, nuevo[x.n])); if (!d.comision_tipos.some(x => x.a_convenir)) d.comision_tipos.push({...ABIERTO, n:d.comision_tipos.reduce((m, x) => Math.max(m, x.n), 0) + 1});
   }
-  if ((d.v || 0) < 7){ d.obras.forEach(o => { o.precio = 50000; delete o.a_color; }); d.comision_tipos.forEach(x => { if (x.a_convenir) Object.assign(x, {descripcion_es:ABIERTO.descripcion_es, descripcion_en:ABIERTO.descripcion_en}); }); }   // precio digital único
-  d.v = 7;
+  if ((d.v || 0) < 8){ d.obras.forEach(o => { o.precio = 40000; delete o.a_color; }); d.comision_tipos.forEach(x => { if (x.a_convenir) Object.assign(x, {descripcion_es:ABIERTO.descripcion_es, descripcion_en:ABIERTO.descripcion_en}); }); }   // precio digital único
+  if (d.ajustes) [].concat(d.ajustes).forEach(a => { a.recargo_impresa = 20000; });
+  d.v = 8;
 }
 const demo = {
-  leer(){ try { const d = JSON.parse(localStorage.getItem(LS)); if (d && d.obras){ if (d.v !== 7){ migrar(d); this.escribir(d); } return d; } } catch(e){} const d = semilla(); this.escribir(d); return d; },
+  leer(){ try { const d = JSON.parse(localStorage.getItem(LS)); if (d && d.obras){ if (d.v !== 8){ migrar(d); this.escribir(d); } return d; } } catch(e){} const d = semilla(); this.escribir(d); return d; },
   escribir(d){ try { localStorage.setItem(LS, JSON.stringify(d)); } catch(e){ throw new Error(tr("No hay espacio en este navegador: usa imágenes más livianas.", "There is no space left in this browser: use lighter images.")); } }
 };
 const db = {
@@ -777,7 +778,7 @@ function atencion(p){
   if (curso && d != null && d <= 3) return {peso:900 - d, alta:d <= 1, txt:d === 0 ? tr("Entrega hoy", "Due today") : d === 1 ? tr("Entrega mañana", "Due tomorrow") : tr(`Entrega en ${d} días`, `Due in ${d} days`)};
   if (!curso) return p.pagado ? null : {peso:700, alta:true, txt:tr("Finalizado con saldo pendiente", "Completed, balance due")};
   if (p.estado === "espera") return {peso:500 + edad, alta:edad >= 3, txt:edad ? tr(`En espera ${hace(edad)}`, `On hold, ${hace(edad)}`) : tr("Llegó hoy", "Arrived today")};
-  if (!p.pagado) return {peso:600, alta:false, txt:p.pago === "anticipo" ? tr("Saldo al enviarse", "Balance when shipped") : tr("Esperando el pago", "Awaiting payment")};
+  if (!p.pagado) return {peso:600, alta:false, txt:p.pago === "anticipo" ? tr("Saldo al entregarse", "Balance on delivery") : tr("Esperando el pago", "Awaiting payment")};
   if (d == null) return {peso:400, alta:false, txt:tr("Sin fecha de entrega", "No delivery date")};
   return d <= 7 ? {peso:300 - d, alta:false, txt:tr(`Entrega en ${d} días`, `Due in ${d} days`)} : null;
 }
@@ -919,11 +920,11 @@ function pintarCobro(c, p, cl, pct, aj, iM){
   const {debe, parte} = deuda(p, pct); if (p.pago === "pagado" || p.pago === "anticipo" && !debe) return;
   const cab = `<div class="cbT">${ico("qr")}<b>${tr("Cobro", "Payment request")}</b></div>`;
   if (!debe){ c.innerHTML = `<section class="cobroP">${cab}<p class="peq">${tr("Escribe el valor total acordado y guarda: aquí sale el código QR para enviárselo al cliente.", "Enter the agreed total and save: the QR code to send the customer appears here.")}</p></section>`; return; }
-  const url = `${location.origin}${location.pathname.replace(/admin\/(index\.html)?$/, "")}?pagar=${p.id}`, PARTE = {anticipo:tr(`Anticipo (${pct} %)`, `Deposit (${pct}%)`), saldo:tr("Saldo al enviarse", "Balance when shipped"), total:tr("Total", "Total")};
+  const url = `${location.origin}${location.pathname.replace(/admin\/(index\.html)?$/, "")}?pagar=${p.id}`, PARTE = {anticipo:tr(`Anticipo (${pct} %)`, `Deposit (${pct}%)`), saldo:tr("Saldo al entregarse", "Balance on delivery"), total:tr("Total", "Total")};
   const en = /\(en\)/.test(p.notas || ""), nom = (cl && cl.nombre || "").split(" ")[0], tot = pesos(p.monto), v = pesos(debe), dig = p.formato === "dig" && p.tipo === "compra";
   const asunto = en ? `Payment for your Agrio Art order #${p.numero}` : `Pago de tu pedido Agrio Art #${p.numero}`;
-  const cuerpo = en ? `Hi${nom ? " " + nom : ""}:\n\nThe total for your order #${p.numero} is ${tot} COP.\n${parte === "anticipo" ? `To start, you pay the ${pct}% deposit: ${v} COP. The rest is paid when it ships.` : parte === "saldo" ? `The remaining balance is ${v} COP; once it's paid, I ship your piece.` : "Once it's paid, I send you the file by email."}\n\nPay here:\n${url}\n\nAgrio`
-    : `Hola${nom ? " " + nom : ""}:\n\nEl valor total de tu pedido #${p.numero} es ${tot} COP.\n${parte === "anticipo" ? `Para empezar se paga el anticipo del ${pct} %: ${v} COP. El resto se paga al enviarse.` : parte === "saldo" ? `Queda el saldo de ${v} COP; al recibirlo te envío tu obra.` : "Al recibir el pago te envío el archivo por correo."}\n\nPaga aquí:\n${url}\n\nAgrio`;
+  const cuerpo = en ? `Hi${nom ? " " + nom : ""}:\n\nThe total for your order #${p.numero} is ${tot} COP.\n${parte === "anticipo" ? `To start, you pay the ${pct}% deposit: ${v} COP. The rest is paid on delivery.` : parte === "saldo" ? `The remaining balance is ${v} COP; once it's paid, I ship your piece.` : "Once it's paid, I send you the file by email."}\n\nPay here:\n${url}\n\nAgrio`
+    : `Hola${nom ? " " + nom : ""}:\n\nEl valor total de tu pedido #${p.numero} es ${tot} COP.\n${parte === "anticipo" ? `Para empezar se paga el anticipo del ${pct} %: ${v} COP. El resto se paga al entregarse.` : parte === "saldo" ? `Queda el saldo de ${v} COP; al recibirlo te envío tu obra.` : "Al recibir el pago te envío el archivo por correo."}\n\nPaga aquí:\n${url}\n\nAgrio`;
   const listo = aj.cobro_listo || aj.wompi_llave, tactil = matchMedia("(pointer:coarse)").matches && !!navigator.canShare;
   c.innerHTML = `<section class="cobroP">${cab}<div class="cbQ"><i>${window.agrioQR ? agrioQR(url) : ""}</i><div><span>${PARTE[parte]}</span><strong>${v}</strong>${dig ? "" : `<small class="peq">${tr("De un total de", "Of a total of")} ${tot}</small>`}</div></div>
     <div class="cbB">${cl && cl.correo ? `<a class="boton verde" href="mailto:${esc(cl.correo)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}">${ico("correo")}${tr("Enviar por correo", "Send by email")}</a>` : ""}<button class="boton" type="button" data-qr>${ico(tactil ? "sale" : "bajar")}${tactil ? tr("Compartir QR", "Share QR") : tr("Descargar QR", "Download QR")}</button><button class="boton" type="button" data-copia>${tr("Copiar enlace", "Copy link")}</button></div>
@@ -951,7 +952,7 @@ async function editarPedido(id, clientePre){
       <label class="campo"><span>${tr("Cliente", "Customer")}</span><select class="entrada" name="cliente_id"><option value="">${tr("— Elegir —", "— Choose —")}</option>${opc(C.sort((a, b) => a.nombre.localeCompare(b.nombre)).map(x => [x.id, x.nombre + (x.correo ? " · " + x.correo : "")]), p.cliente_id)}<option value="__nuevo">${tr("+ Cliente nuevo…", "+ New customer…")}</option></select></label>
       <div class="dos"><label class="campo" data-solo="comision"><span>${tr("Tipo de comisión", "Commission type")}</span><select class="entrada" name="comision_n"><option value="">—</option>${opc(T.sort((a, b) => a.n - b.n).map(t => [t.n, txt(t, "nombre")]), p.comision_n)}</select></label>
         <label class="campo" data-solo="compra"><span>${tr("Ilustración", "Illustration")}</span><select class="entrada" name="obra_id"><option value="">—</option>${opc(O.map(o => [o.id, txt(o, "nombre")]), p.obra_id)}</select></label>
-        <label class="campo" data-solo="compra"><span>${tr("Formato", "Format")}</span><select class="entrada" name="formato">${opc(Object.entries(FORMATOS), p.formato)}</select></label></div>
+        <label class="campo"><span>${tr("Formato", "Format")}</span><select class="entrada" name="formato">${id && !p.formato ? `<option value="">${tr("Por definir", "To be defined")}</option>` : ""}${opc(Object.entries(FORMATOS), p.formato)}</select></label></div>
       <label class="campo"><span>${tr("Tamaño", "Size")}</span><select class="entrada" name="tamano">${id && !p.tamano ? `<option value="">—</option>` : ""}${opc(Object.entries(TAMANOS), p.tamano || (id ? "" : "A4"))}</select></label>
       <label class="campo" data-solo="comision"><span>${tr("Especificaciones", "Specifications")}</span><textarea class="entrada" name="especificaciones">${esc(p.especificaciones)}</textarea></label>
       <div class="dos"><label class="campo"><span>${tr("Valor total (COP)", "Total price (COP)")}</span><input class="entrada" name="monto" inputmode="numeric" value="${p.monto ?? ""}"><small class="peq" id="eAnt"></small></label>
@@ -968,7 +969,7 @@ async function editarPedido(id, clientePre){
     let cliente_id = val(ed, "cliente_id");
     if (cliente_id === "__nuevo"){ avisar(tr("No se guardó el pedido", "The order was not saved"), {tipo:"mal", detalle:tr("Primero crea el cliente.", "Create the customer first.")}); return; }
     const tipo = val(ed, "tipo"), pago = ed.querySelector("[data-pago][aria-pressed=true]").dataset.pago, fila = {id:id || null, tipo, estado:val(ed, "estado"), cliente_id:cliente_id || null, comision_n:tipo === "comision" ? num(ed, "comision_n") : null, obra_id:tipo === "compra" ? (val(ed, "obra_id") || null) : null,
-      formato:tipo === "comision" && p.tipo !== "comision" ? "imp" : val(ed, "formato"), tamano:val(ed, "tamano") || null, especificaciones:val(ed, "especificaciones"), monto:num(ed, "monto"), pago, pagado_en:pago === "pagado" ? p.pagado_en || new Date().toISOString() : null, fecha_entrega:val(ed, "fecha_entrega") || null, envio:val(ed, "envio"), guia:val(ed, "guia"), notas:val(ed, "notas")};
+      formato:val(ed, "formato") || null, tamano:val(ed, "tamano") || null, especificaciones:val(ed, "especificaciones"), monto:num(ed, "monto"), pago, pagado_en:pago === "pagado" ? p.pagado_en || new Date().toISOString() : null, fecha_entrega:val(ed, "fecha_entrega") || null, envio:val(ed, "envio"), guia:val(ed, "guia"), notas:val(ed, "notas")};
     if (pago === "proceso" && fila.estado !== "espera"){ avisar(tr("No se guardó el pedido", "The order was not saved"), {tipo:"mal", detalle:tr("Un pedido solo se hace efectivo con al menos el anticipo pagado. Márcalo como «Anticipo pagado» o «Pagado», o déjalo en espera.", "An order only takes effect once at least the deposit is paid. Mark it «Deposit paid» or «Paid», or leave it on hold.")}); return; }
     fila.abonado = pago === "anticipo" ? p.pago === "anticipo" && p.abonado != null ? p.abonado : Math.round((fila.monto || 0) * pct / 100) : null;   // lo que ya pagó: el saldo se calcula con esto
     if (id) fila.numero = p.numero;
@@ -986,7 +987,7 @@ async function editarPedido(id, clientePre){
     // impreso o comisión: se muestra cuánto es el anticipo y cuánto queda para la entrega
     const sF = ed.querySelector('[name="formato"]'), sT = ed.querySelector('[name="tipo"]'), iM = ed.querySelector('[name="monto"]');
     const verPago = () => { const dig = sF.value === "dig", con = sT.value === "comision" || !dig, m = +String(iM.value).replace(/\D/g, "") || 0, ab = Math.round(m * pct / 100);
-      ed.querySelector("#eAnt").textContent = con && m ? tr(`Anticipo (${pct} %): ${pesos(ab)} · al enviarse: ${pesos(m - ab)}. Incluye aquí el envío.`, `Deposit (${pct}%): ${pesos(ab)} · when shipped: ${pesos(m - ab)}. Include shipping here.`) : ""; };
+      ed.querySelector("#eAnt").textContent = con && m ? tr(`Anticipo (${pct} %): ${pesos(ab)} · al entregarse: ${pesos(m - ab)}. Incluye aquí el envío.`, `Deposit (${pct}%): ${pesos(ab)} · on delivery: ${pesos(m - ab)}. Include shipping here.`) : ""; };
     [sF, sT].forEach(s => s.addEventListener("change", verPago)); iM.addEventListener("input", verPago); verPago();
     if (id) pintarCobro(ed.querySelector("#cobro"), p, cl, pct, aj, iM);
     ed.querySelector('[name="cliente_id"]').onchange = e => { if (e.target.value === "__nuevo") editarCliente(null, {pedido:id}); };
@@ -1222,7 +1223,7 @@ async function estadoWompi(aj){
 const URL_EVENTOS = DEMO ? "" : `${NUBE.url}/rest/v1/rpc/wompi_evento?apikey=${NUBE.clave}`;
 const copiar = async (t, titulo) => { try { await navigator.clipboard.writeText(t); avisar(titulo); } catch(e){ avisar(titulo, {tipo:"info", detalle:t}); } };
 const leerCobro = async () => ({id:1, llave:"", titular:"", ...((await db.lista("cobro").catch(() => []))[0] || {})});
-const leerAjustes = async () => ({id:1, comisiones_abiertas:true, cobros_pausados:false, wompi_llave:"", recargo_impresa:10000, anticipo:50, cobro_listo:false, ...((await db.lista("ajustes"))[0] || {})});
+const leerAjustes = async () => ({id:1, comisiones_abiertas:true, cobros_pausados:false, wompi_llave:"", recargo_impresa:20000, anticipo:50, cobro_listo:false, ...((await db.lista("ajustes"))[0] || {})});
 /* Wompi: la llave pública se comprueba con Wompi; las privadas nunca se guardan aquí */
 const METODOS = {CARD:tr("Tarjetas", "Cards"), PSE:"PSE", NEQUI:"Nequi", BANCOLOMBIA_TRANSFER:tr("Botón Bancolombia", "Bancolombia button"), BANCOLOMBIA_QR:"QR Bancolombia", BANCOLOMBIA_COLLECT:tr("Corresponsal Bancolombia", "Bancolombia agent"), DAVIPLATA:"DaviPlata", PCOL:tr("Puntos Colombia", "Puntos Colombia"), BNPL_BANCOLOMBIA:tr("Cuotas Bancolombia", "Bancolombia installments"), SU_PLUS:"SU+ Pay"};
 async function wompi(llave){
@@ -1245,9 +1246,9 @@ VISTAS.ajustes = async c => {
       <section class="carta w"><span class="ic">${ico("pago")}</span><h2>${tr("Precios por formato", "Prices by format")}</h2>
         <p class="peq">${tr("El precio de cada obra es el digital. La impresa sale en la web como «Desde»: ese precio más lo que pongas aquí. El valor final, con el envío, lo escribes en cada pedido.", "Each artwork's price is the digital one. Prints show as “From” on the site: that price plus what you set here. You write the final amount, with shipping, in each order.")}</p>
         <form id="pF" novalidate><div class="dos">
-          <label class="campo"><span>${tr("Impresa: suma (COP)", "Print adds (COP)")}</span><input class="entrada" name="recargo_impresa" inputmode="numeric" value="${aj.recargo_impresa ?? 10000}"></label>
+          <label class="campo"><span>${tr("Impresa: suma (COP)", "Print adds (COP)")}</span><input class="entrada" name="recargo_impresa" inputmode="numeric" value="${aj.recargo_impresa ?? 20000}"></label>
           <label class="campo"><span>${tr("Anticipo (%)", "Deposit (%)")}</span><input class="entrada" name="anticipo" inputmode="numeric" value="${aj.anticipo ?? 50}"></label></div>
-          <p class="peq">${tr("Ningún pedido se hace efectivo sin pagar al menos el 50 %. Lo impreso y las comisiones se pagan con anticipo; el resto, al enviarse. Lo digital se paga completo.", "No order takes effect until at least 50% is paid. Prints and commissions are paid with a deposit; the rest when it ships. Digital is paid in full.")}</p>
+          <p class="peq">${tr("Ningún pedido se hace efectivo sin pagar al menos el 50 %. Lo impreso y las comisiones se pagan con anticipo; el resto, al entregarse. Lo digital se paga completo.", "No order takes effect until at least 50% is paid. Prints and commissions are paid with a deposit; the rest when it ships. Digital is paid in full.")}</p>
           <button class="boton verde">${ico("check")}${tr("Guardar precios", "Save prices")}</button></form></section>
       <section class="carta"><div class="cabA"><span class="ic">${ico("pausa")}</span><button class="sw" type="button" role="switch" aria-checked="${act}" aria-label="${tr("Cobros activos", "Charges active")}" id="cP"></button></div><h2>${act ? tr("Cobros activos", "Charges active") : tr("Cobros en pausa", "Charges paused")}</h2><p class="peq">${act ? tr("La web deja comprar las ilustraciones.", "The site lets people buy illustrations.") : tr("La web no deja comprar hasta que los actives.", "The site won't let people buy until you turn them on.")}</p></section>
       <section class="carta"><span class="ic">${ico("nube")}</span><h2>${tr("Base de datos", "Database")}</h2><p>${DEMO ? tr("<b>Modo demostración.</b> No hay base de datos conectada: todo se guarda solo en este navegador. Para conectarla, hay que crear el proyecto en Supabase (la guía está en la carpeta del proyecto) y poner su dirección y su clave pública en <i>nube.js</i>.", "<b>Demo mode.</b> No database is connected: everything is saved only in this browser. To connect it, create the Supabase project (the guide is in the project folder) and put its URL and public key in <i>nube.js</i>.") : tr("<b>Conectado a la base de datos.</b> Los cambios se ven en la web al guardar.", "<b>Connected to the database.</b> Changes show on the site when you save.")}</p></section>
@@ -1256,7 +1257,7 @@ VISTAS.ajustes = async c => {
       ${DEMO ? `<section class="carta"><span class="ic">${ico("vuelve")}</span><h2>${tr("Datos de ejemplo", "Sample data")}</h2><p class="peq">${tr("Borra los cambios de la demostración y vuelve al inicio.", "Clears the demo's changes and starts over.")}</p><button class="boton rojo" type="button" id="aRst">${ico("vuelve")}${tr("Volver a los datos de ejemplo", "Restore sample data")}</button></section>` : ""}</div>`;
   const pF = c.querySelector("#pF"); pF.onsubmit = async ev => {
     ev.preventDefault(); const no = tr("No se guardaron los precios", "Prices were not saved"), n = k => { const v = pF[k].value.replace(/\D/g, ""); return v === "" ? null : +v; };
-    const cambio = {recargo_impresa:n("recargo_impresa") ?? 10000, anticipo:n("anticipo") ?? 50};
+    const cambio = {recargo_impresa:n("recargo_impresa") ?? 20000, anticipo:n("anticipo") ?? 50};
     if (cambio.anticipo < 50 || cambio.anticipo > 100) return falta(pF, "anticipo", no, tr("El anticipo va de 50 a 100 %.", "The deposit goes from 50 to 100%."));
     const bt = pF.querySelector("button"); bt.disabled = true;
     if (await guardar(cambio)) avisar(tr("Precios guardados", "Prices saved"), {detalle:tr("La web ya los usa.", "The site uses them now.")});
