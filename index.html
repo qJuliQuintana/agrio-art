@@ -182,7 +182,7 @@ html.no3d .ilustraciones{display:grid;background:#1C1C1D;color:var(--papel)}
 .visor{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(17,17,18,.96);color:var(--papel);overflow:hidden}
 .visor::backdrop{background:rgba(0,0,0,.6)}
 .visor[open]{animation:aparece .28s ease}
-.visor-escena{position:absolute;inset:64px clamp(70px,7vw,112px) 104px;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+.visor-escena{position:absolute;inset:64px clamp(70px,7vw,112px) calc(var(--pieH, 104px) + 10px);display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
 .visor-escena img{max-width:100%;max-height:100%;min-width:0;min-height:0;width:auto;height:auto;object-fit:contain;cursor:zoom-in;transform-origin:0 0;transition:transform .36s cubic-bezier(.2,.8,.2,1);user-select:none;-webkit-user-drag:none;box-shadow:0 30px 70px -30px #000}
 .visor.zoom .visor-escena img{cursor:zoom-out}
 .visor.arrastra .visor-escena img{transition:none}
@@ -197,7 +197,18 @@ html.no3d .ilustraciones{display:grid;background:#1C1C1D;color:var(--papel)}
 .visor-pie{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:12px clamp(16px,2.6vw,34px);flex-wrap:wrap;padding:16px var(--pad) 22px}
 .visor-pie .vt{display:grid;gap:2px;max-width:46ch}
 .visor-pie .vc{display:flex;align-items:center;gap:12px 16px}
-.visor-pie .vnota{flex-basis:100%;margin:-4px 0 0;text-align:center;font-size:12px;color:var(--gris)}
+.visor-pie .vopc{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px 18px}
+.visor-pie .vopc[hidden]{display:none}
+.vgrupo{display:grid;gap:5px}
+.vgrupo[hidden]{display:none}
+.vgrupo>span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gris)}
+.vseg{display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(242,240,235,.08)}
+.vseg button{min-height:36px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--claro);transition:background-color .15s,color .15s}
+.vseg button[aria-checked="true"]{background:var(--papel);color:var(--negro)}
+.vseg button:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.visor-pie .vinfo{flex-basis:100%;margin:0;text-align:center;font-size:12.5px;color:var(--claro)}
+.visor-pie .vnota{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:6px;margin:-4px 0 0;font-size:12px;color:var(--gris)}
+.visor-pie .vnota svg{width:15px;height:15px;flex:none}
 .visor-pie .vt b{font:600 24px/1.1 var(--titulo);letter-spacing:-.02em}
 .visor-pie .vt span{font-size:13px;color:var(--claro)}
 .visor-pie .precio-v{font-weight:800;font-size:16px;white-space:nowrap}
@@ -318,6 +329,14 @@ fieldset.campo{border:0;margin:0 0 16px;padding:0}
 .ca-lista button{font-size:13px;text-decoration:underline;color:var(--gris)}
 .ca-lista button:hover{color:var(--acento)}
 .ca-vacio{padding:28px 0;color:var(--gris)}
+.ca-lista .ca-f{display:block;font-size:12.5px;color:var(--claro)}
+.ca-cuentas{display:grid;gap:4px;margin-top:-6px}
+.ca-cuentas[hidden],.ca-envio[hidden]{display:none}
+.ca-cuentas p{display:flex;justify-content:space-between;margin:0;font-size:13.5px;color:var(--claro)}
+.ca-cuentas b{font-weight:700;color:var(--papel)}
+.ca-envio{display:grid;gap:6px;font-size:12.5px;color:var(--claro)}
+.ca-envio input{width:100%;min-height:46px;padding:10px 14px;border:1px solid rgba(255,255,255,.28);border-radius:14px;background:rgba(255,255,255,.06);color:inherit;font:400 16px/1.2 var(--texto)}
+.ca-envio input:focus-visible{outline:2px solid #E68AA1;outline-offset:1px}
 .ca-lista li.ca-pasos{display:block;padding:20px 0 8px;border:0}
 .ca-pasos h3{margin:0 0 12px;font:600 15px/1.25 var(--texto);color:var(--papel)}
 .ca-pasos ol{display:grid;gap:12px;margin:0;padding:0;list-style:none;counter-reset:paso}
@@ -345,7 +364,10 @@ fieldset.campo{border:0;margin:0 0 16px;padding:0}
   .visor-pie .vt{max-width:none;text-align:left}
   .visor-pie .vt span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.45}
   .visor-pie .vc{justify-content:space-between;margin-top:4px}
-  .visor-pie .vnota{margin:0;text-align:left}
+  .visor-pie .vnota{margin:0;justify-content:flex-start}
+  .visor-pie .vopc{justify-content:flex-start;gap:8px 14px}
+  .visor-pie .vinfo{text-align:left}
+  .vseg button{padding:0 12px}
   .visor-pie .accion{min-height:46px;padding:0 26px}
 }
 @media (max-width:760px){
@@ -518,7 +540,7 @@ html.tactil .pf-hoja{box-shadow:inset 0 0 18px rgba(110,88,58,.14)}
 .pf-fib{position:absolute;inset:0;pointer-events:none;opacity:.28;mix-blend-mode:multiply;filter:url(#fibraPapel);background:#fff}
 .pf-hoja>*:not(.pf-fib){position:relative;z-index:1}
 .pf-hoja>.pf-car{position:absolute;z-index:0;left:-7.7%;bottom:2%;width:clamp(170px,32%,380px);opacity:.22;rotate:10deg;pointer-events:none;user-select:none}   /* se ve cerca del 76 % */
-.pf-hoja>.pf-cur{position:absolute;z-index:0;right:-5%;top:3%;width:clamp(140px,24%,300px);opacity:.28;rotate:-16deg;pointer-events:none;user-select:none}
+.pf-hoja>.pf-cur{position:absolute;z-index:0;right:-5%;top:-2.5%;width:clamp(140px,24%,300px);opacity:.28;rotate:-16deg;pointer-events:none;user-select:none}
 .pf-tit{white-space:nowrap}
 /* las fichas: borde de marcador hecho a mano; se eligen tocándolas */
 .pf-ficha{border:0;background:rgba(255,253,247,.42);rotate:var(--rot,0deg);transition:opacity .25s,translate .2s}
@@ -575,7 +597,7 @@ html.com-cerradas .papel-com .panel-com{text-align:center}
 .papel-com:not(.pf-cel) #pcForm>.f-ref{grid-column:2 / -1;grid-row:3;margin:4px 0 0;align-self:center}
 .papel-com.pf-cel #pcForm{grid-column:1;grid-row:auto}
 .papel-com #panelCom h2{font-size:var(--fh,42px);color:#C6647E}
-.papel-com .pc-campo input,.papel-com .pc-campo textarea{background:rgba(255,255,255,.5);border:1.6px solid #1C1C1D;border-radius:14px 9px 12px 10px/10px 13px 9px 14px}
+.papel-com .pc-campo input,.papel-com .pc-campo textarea{background:#F8F5EE;border:1.6px solid #1C1C1D;border-radius:14px 9px 12px 10px/10px 13px 9px 14px}
 .papel-com .pc-chip{border:1.6px solid #1C1C1D;border-radius:18px 14px 17px 15px/15px 18px 14px 17px;background:transparent}
 .papel-com .pc-enviar{border-radius:22px 16px 20px 18px/18px 22px 16px 20px}
 .pc-in{position:relative;max-width:620px;margin:0 auto}
@@ -763,6 +785,8 @@ window.CARGA = (() => {
   <ul class="ca-lista" id="caLista"></ul>
   <div class="ca-pie" id="caPie">
     <p class="ca-total"><span data-t="ca_total">Total</span><b id="caTotal">$0</b></p>
+    <div class="ca-cuentas" id="caCuentas" hidden></div>
+    <label class="ca-envio" id="caEnvioL" hidden><span data-t="ca_envio">¿A dónde lo enviamos?</span><input id="caEnvio" autocomplete="street-address" data-t-ph="ca_envio_ph" placeholder="Ciudad y dirección"></label>
     <div class="acts">
       <button class="btn" id="caPagar" type="button" data-t="ca_pagar">Pagar</button>
       <a class="btn linea" id="caWa" target="_blank" rel="noopener" data-t="ca_wa">Comprar por WhatsApp</a>
@@ -782,8 +806,13 @@ window.CARGA = (() => {
   <button class="visor-flecha sig" type="button" id="vSig" aria-label="Siguiente" data-t-aria="siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   <div class="visor-pie">
     <div class="vt"><b id="vTitulo"></b><span id="vDesc"></span></div>
+    <div class="vopc" id="vOpc">
+      <div class="vgrupo"><span data-t="v_formato">Formato</span><div class="vseg" id="vF" role="radiogroup"><button type="button" role="radio" data-f="dig" data-t="f_dig">Digital</button><button type="button" role="radio" data-f="imp" data-t="f_imp">Impresa</button><button type="button" role="radio" data-f="enm" data-t="f_enm">Enmarcada</button></div></div>
+      <div class="vgrupo" id="vUsoG"><span data-t="v_uso">Uso</span><div class="vseg" id="vL" role="radiogroup"><button type="button" role="radio" data-l="nc" data-t="u_nc">Uso personal</button><button type="button" role="radio" data-l="com" data-t="u_com">Uso comercial</button></div></div>
+      <p class="vinfo" id="vInfo"></p>
+    </div>
     <div class="vc"><span class="precio-v" id="vPrecio"></span><button class="accion" type="button" id="vAccion"></button></div>
-    <p class="vnota" data-t="v_ref">Precio de referencia: el valor final se confirma contigo.</p>
+    <p class="vnota"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.6v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.25" fill="currentColor"/></svg><span data-t="v_ref">Precio de referencia</span></p>
   </div>
 </dialog>
 
@@ -815,7 +844,7 @@ const TEC = {es:"Ilustración digital", en:"Digital illustration"};
 
 /* ============ Textos ES / EN ============ */
 const T = {
-es:{doc:"Agrio Art · Ilustraciones", secciones:"Secciones", nav_ini:"Inicio", ver_grande:"Ver en grande", anterior:"Anterior", siguiente:"Siguiente", visor_pista:"Toca la ilustración para acercar · ← → para pasar", visor_pista_t:"Pellizca con dos dedos para acercar · desliza para pasar", nav_ilu:"Ilustraciones", cerrar:"Cerrar", oficio1:"Tattoo artist", oficio2:"Ilustrador", bajar:"Baja ↓", ver_com:"¿Algo hecho para ti? Comisiones", nav_com:"Comisiones", f_correo:"Tu correo", f_encuadre:"Tipo de encuadre", f_specs:"Especificaciones", ph_specs:"Concepto, referencias y ese toque ácido o retorcido que buscas…", f_formato2:"Formato", fmc_dig:"Digital", fmc_imp:"Impreso", fmc_enm:"Enmarcado", f_enviar2:"Enviar solicitud", form_sub2:"Tu solicitud me llega por correo; te respondo con el precio final y la fecha de entrega.", f_enviando:"Enviando tu solicitud…", f_ok:"¡Listo! Tu solicitud le llegó a Agrio. Te responderá a tu correo.", f_error:"No se pudo enviar. Intenta de nuevo en un momento.", f_sin_correo:"El envío por correo aún no está configurado.", e_correo_mal:"Escribe un correo válido.", mail_asunto:"Nueva solicitud de comisión de {n}", pie_agrio:"Agrio es un artista de Bogotá, Colombia. Su arte llega a lo análogo, creando conceptos profundos; a lo digital, siendo divertido y sarcástico; y hasta el tatuaje, plasmando ideas en proyectos completos y de calidad.", e_correo:"Escribe tu correo.", k_elegir:"Elegir este encargo →", nav_sob:"Sobre mí",
+es:{doc:"Agrio Art · Ilustraciones", secciones:"Secciones", nav_ini:"Inicio", ver_grande:"Ver en grande", anterior:"Anterior", siguiente:"Siguiente", visor_pista:"Toca la ilustración para acercar · ← → para pasar", visor_pista_t:"Pellizca con dos dedos para acercar · desliza para pasar", nav_ilu:"Ilustraciones", cerrar:"Cerrar", oficio1:"Tattoo artist", oficio2:"Ilustrador", bajar:"Baja ↓", ver_com:"¿Algo hecho para ti? Comisiones", nav_com:"Comisiones", f_correo:"Tu correo", f_encuadre:"Tipo de encuadre", f_specs:"Especificaciones", ph_specs:"Concepto, referencias y ese toque ácido o retorcido que buscas…", f_formato2:"Formato", fmc_dig:"Digital", fmc_imp:"Impreso", fmc_enm:"Enmarcado", f_enviar2:"Enviar solicitud", form_sub2:"Tu solicitud me llega por correo; te respondo con el precio final y la fecha de entrega. El encargo se confirma al pagar al menos el 50 %.", f_enviando:"Enviando tu solicitud…", f_ok:"¡Listo! Tu solicitud le llegó a Agrio. Te responderá a tu correo.", f_error:"No se pudo enviar. Intenta de nuevo en un momento.", f_sin_correo:"El envío por correo aún no está configurado.", e_correo_mal:"Escribe un correo válido.", mail_asunto:"Nueva solicitud de comisión de {n}", pie_agrio:"Agrio es un artista de Bogotá, Colombia. Su arte llega a lo análogo, creando conceptos profundos; a lo digital, siendo divertido y sarcástico; y hasta el tatuaje, plasmando ideas en proyectos completos y de calidad.", e_correo:"Escribe tu correo.", k_elegir:"Elegir este encargo →", nav_sob:"Sobre mí",
  ilu_pre:"Obra disponible", ilu_t:"Ilustraciones",
  ilu_intro:"Cada ilustración es una obra original del autor. Si la obra que te gusta está agotada, puedes consultarla por WhatsApp.",
  enc_pre:"Encargos personalizados", enc_t:"¿Quieres una ilustración solo para ti?", enc_txt:"Busto, cuerpo entero o un mundo agrio completo. Cuéntame tu idea y la dibujamos juntos.", enc_btn:"Pide tu comisión", libro:"Libro de ilustraciones", anterior:"Ilustración anterior", siguiente:"Ilustración siguiente", ir_a:"Ir a",
@@ -837,16 +866,17 @@ es:{doc:"Agrio Art · Ilustraciones", secciones:"Secciones", nav_ini:"Inicio", v
  term_t:"Condiciones de las comisiones",
  term1:"Los precios son de referencia y son negociables; pueden ajustarse a los requisitos de la solicitud.", term2:"No realizo trabajos que sean copias de otras obras.",
  term3:"Si un encargo requiere más de dos ajustes, el tercer ajuste tendrá un costo adicional.", term4:"Me reservo el derecho de rechazar un encargo si el tema no me inspira.",
- term5:"Las solicitudes se leen por orden de llegada.", term6:"Los encargos personalizados no están sujetos a desistimiento una vez empezados.",
+ term5:"Las solicitudes se leen por orden de llegada; el encargo se confirma al pagar al menos el 50 %.", term6:"Los encargos personalizados no están sujetos a desistimiento una vez empezados.",
  sob_pre:"Sobre mí", sob_txt:"Hola, soy Nicolás González, tattoo artist e ilustrador en Bogotá. Dibujo cosas a veces incómodas, a veces raras, siempre agrias.",
  btn_ig:"Ver Instagram", btn_wa:"Escribir por WhatsApp", pie_diseno:"Diseñado por",
- ca_t:"Carrito", ca_cerrar:"Cerrar el carrito", ca_abrir:"Abrir el carrito", ca_total:"Total", ca_pagar:"Pagar", ca_pausa:"Por ahora las compras están en pausa.", ca_wa:"Comprar por WhatsApp",
- ca_nota:"Pagas con PSE, tarjeta o Nequi, sin crear cuenta.", ca_vacio:"Tu carrito está vacío. Pasa las hojas del libro y elige una ilustración.", ca_como:"¿Cómo sigue tu compra?", v_ref:"Precio de referencia: el valor final se confirma contigo.", ca_quitar:"Quitar",
+ ca_t:"Carrito", ca_cerrar:"Cerrar el carrito", ca_abrir:"Abrir el carrito", ca_total:"Total", ca_pagar:"Pagar", ca_pausa:"Por ahora las compras están en pausa.", 
+ ca_wa:"Comprar por WhatsApp",
+ ca_nota:"Pagas con PSE, tarjeta o Nequi, sin crear cuenta.", ca_vacio:"Tu carrito está vacío. Pasa las hojas del libro y elige una ilustración.", f_dig:"Digital", f_imp:"Impresa", f_enm:"Enmarcada", u_nc:"Uso personal", u_com:"Uso comercial", v_formato:"Formato", v_uso:"Uso", a_confirmar:"A confirmar", v_cambiar:"Cambiar a este formato", v_info_dig:"Archivo en alta resolución: te llega al correo apenas pagas.", v_info_fis:"Pagas el {p} % al pedir; el resto y el envío, al entregar.", ca_hoy:"Pagas hoy", ca_entrega:"Al entregar", ca_mas_envio:"+ envío", ca_envio:"¿A dónde lo enviamos?", ca_envio_ph:"Ciudad y dirección", wa_hoy:"Pago hoy", wa_entrega:"Al entregar", wa_envio:"Envío a", ca_como:"¿Cómo sigue tu compra?", v_ref:"Precio de referencia", ca_quitar:"Quitar",
  av_agregada:"Agregada al carrito", av_quitada:"Quitada del carrito", av_pagar:"El pago en línea con Wompi está pendiente. Por ahora puedes comprar por WhatsApp.",
  wa_hola:"Hola Agrio, vi tu web y quiero hablar contigo.", wa_consultar:"Hola Agrio, me interesa la ilustración «{t}», que aparece agotada.",
  wa_carrito:"Hola Agrio, quiero comprar estas ilustraciones:",
  wa_com:"Hola Agrio, soy {n} y quiero pedirte una comisión.", wa_cat:"Encargo", wa_idea:"Idea", wa_ref:"Referencias", wa_formato:"Formato", wa_fecha:"Fecha ideal", wa_contacto:"Contacto"},
-en:{doc:"Agrio Art · Illustrations", secciones:"Sections", nav_ini:"Home", ver_grande:"View larger", anterior:"Previous", siguiente:"Next", visor_pista:"Tap the illustration to zoom in · ← → to browse", visor_pista_t:"Pinch with two fingers to zoom · swipe to browse", nav_ilu:"Illustrations", cerrar:"Close", oficio1:"Tattoo artist", oficio2:"Illustrator", bajar:"Scroll ↓", ver_com:"Something made for you? Commissions", nav_com:"Commissions", f_correo:"Your email", f_encuadre:"Framing", f_specs:"Specifications", ph_specs:"Concept, references and that sour or twisted touch you're after…", f_formato2:"Format", fmc_dig:"Digital", fmc_imp:"Printed", fmc_enm:"Framed", f_enviar2:"Send request", form_sub2:"Your request reaches me by email; I'll reply with the final price and delivery date.", f_enviando:"Sending your request…", f_ok:"Done! Your request reached Agrio. You'll get a reply by email.", f_error:"It couldn't be sent. Please try again in a moment.", f_sin_correo:"Email sending isn't set up yet.", e_correo_mal:"Enter a valid email.", mail_asunto:"New commission request from {n}", pie_agrio:"Agrio is an artist from Bogotá, Colombia. Agrio's art reaches the analog, creating deep concepts; the digital, being fun and sarcastic; and even tattooing, turning ideas into complete, high-quality projects.", e_correo:"Enter your email.", k_elegir:"Choose this one →", nav_sob:"About me",
+en:{doc:"Agrio Art · Illustrations", secciones:"Sections", nav_ini:"Home", ver_grande:"View larger", anterior:"Previous", siguiente:"Next", visor_pista:"Tap the illustration to zoom in · ← → to browse", visor_pista_t:"Pinch with two fingers to zoom · swipe to browse", nav_ilu:"Illustrations", cerrar:"Close", oficio1:"Tattoo artist", oficio2:"Illustrator", bajar:"Scroll ↓", ver_com:"Something made for you? Commissions", nav_com:"Commissions", f_correo:"Your email", f_encuadre:"Framing", f_specs:"Specifications", ph_specs:"Concept, references and that sour or twisted touch you're after…", f_formato2:"Format", fmc_dig:"Digital", fmc_imp:"Printed", fmc_enm:"Framed", f_enviar2:"Send request", form_sub2:"Your request reaches me by email; I'll reply with the final price and delivery date. The commission is confirmed once at least 50% is paid.", f_enviando:"Sending your request…", f_ok:"Done! Your request reached Agrio. You'll get a reply by email.", f_error:"It couldn't be sent. Please try again in a moment.", f_sin_correo:"Email sending isn't set up yet.", e_correo_mal:"Enter a valid email.", mail_asunto:"New commission request from {n}", pie_agrio:"Agrio is an artist from Bogotá, Colombia. Agrio's art reaches the analog, creating deep concepts; the digital, being fun and sarcastic; and even tattooing, turning ideas into complete, high-quality projects.", e_correo:"Enter your email.", k_elegir:"Choose this one →", nav_sob:"About me",
  ilu_pre:"Available work", ilu_t:"Illustrations",
  ilu_intro:"Every illustration is an original work by the artist. If the one you like is sold out, you can ask about it on WhatsApp.",
  enc_pre:"Custom work", enc_t:"Want an illustration made just for you?", enc_txt:"A bust, a full body or a whole sour world. Tell me your idea and we'll draw it together.", enc_btn:"Request a commission", libro:"Illustration book", anterior:"Previous illustration", siguiente:"Next illustration", ir_a:"Go to",
@@ -868,11 +898,12 @@ en:{doc:"Agrio Art · Illustrations", secciones:"Sections", nav_ini:"Home", ver_
  term_t:"Commission terms",
  term1:"Prices are a reference and can be negotiated; they may change with the request.", term2:"I don't make copies of other people's work.",
  term3:"If a piece needs more than two rounds of changes, the third one has an extra cost.", term4:"I may turn down a commission if the subject doesn't inspire me.",
- term5:"Requests are read in the order they arrive.", term6:"Custom commissions can't be cancelled once started.",
+ term5:"Requests are read in the order they arrive; a commission is confirmed once at least 50% is paid.", term6:"Custom commissions can't be cancelled once started.",
  sob_pre:"About me", sob_txt:"Hi, I'm Nicolás González, a tattoo artist and illustrator in Bogotá. I draw things that are sometimes uncomfortable, sometimes weird, always sour.",
  btn_ig:"See Instagram", btn_wa:"Message on WhatsApp", pie_diseno:"Designed by",
- ca_t:"Cart", ca_cerrar:"Close the cart", ca_abrir:"Open the cart", ca_total:"Total", ca_pagar:"Pay", ca_pausa:"Purchases are paused for now.", ca_wa:"Buy on WhatsApp",
- ca_nota:"Pay with PSE, card or Nequi, no account needed.", ca_vacio:"Your cart is empty. Turn the pages of the book and pick an illustration.", ca_como:"What happens next?", v_ref:"Reference price: the final amount is confirmed with you.", ca_quitar:"Remove",
+ ca_t:"Cart", ca_cerrar:"Close the cart", ca_abrir:"Open the cart", ca_total:"Total", ca_pagar:"Pay", ca_pausa:"Purchases are paused for now.", 
+ ca_wa:"Buy on WhatsApp",
+ ca_nota:"Pay with PSE, card or Nequi, no account needed.", ca_vacio:"Your cart is empty. Turn the pages of the book and pick an illustration.", f_dig:"Digital", f_imp:"Print", f_enm:"Framed", u_nc:"Personal use", u_com:"Commercial use", v_formato:"Format", v_uso:"Use", a_confirmar:"To be confirmed", v_cambiar:"Switch to this format", v_info_dig:"High-resolution file: it reaches your email as soon as you pay.", v_info_fis:"You pay {p}% when ordering; the rest and shipping on delivery.", ca_hoy:"You pay today", ca_entrega:"On delivery", ca_mas_envio:"+ shipping", ca_envio:"Where should we ship it?", ca_envio_ph:"City and address", wa_hoy:"Paying today", wa_entrega:"On delivery", wa_envio:"Ship to", ca_como:"What happens next?", v_ref:"Reference price", ca_quitar:"Remove",
  av_agregada:"Added to cart", av_quitada:"Removed from cart", av_pagar:"Online payment with Wompi is coming soon. For now you can buy on WhatsApp.",
  wa_hola:"Hi Agrio, I saw your website and I'd like to talk to you.", wa_consultar:"Hi Agrio, I'm interested in the illustration “{t}”, which shows as sold out.",
  wa_carrito:"Hi Agrio, I'd like to buy these illustrations:",
@@ -893,8 +924,20 @@ function avisar(msg){
 }
 
 /* ============ Carrito ============ */
+/* cada obra del carrito lleva su formato (f: dig, imp, enm) y, si es digital, su uso (l: nc personal, com comercial) */
 let carrito = [];
-try { carrito = JSON.parse(localStorage.getItem("agrio-carrito") || "[]").filter(id => OBRAS.some(o => o.id === id && !o.agotada)); } catch(e){ carrito = []; }
+try { carrito = JSON.parse(localStorage.getItem("agrio-carrito") || "[]").map(c => typeof c === "string" ? {id:c, f:"dig", l:"nc"} : c).filter(c => c && OBRAS.some(o => o.id === c.id && !o.agotada)); } catch(e){ carrito = []; }
+const enCarrito = id => carrito.find(c => c.id === id);
+/* precios por formato: el de la obra es el digital de uso personal; los recargos los define Nicolás en Ajustes (null = aún sin definir: "a confirmar") */
+let PRECIOS = {com:null, imp:null, enm:null, anticipo:50};
+const FISICO = f => f === "imp" || f === "enm";
+function precioDe(o, f = "dig", l = "nc"){
+  const b = o.precio;
+  if (f === "dig") return l === "com" ? (PRECIOS.com == null ? null : Math.round(b * (1 + PRECIOS.com / 100) / 1000) * 1000) : b;
+  const r = PRECIOS[f]; return r == null ? null : b + r;
+}
+const etqFormato = c => c.f === "dig" ? `${t("f_dig")} · ${t(c.l === "com" ? "u_com" : "u_nc")}` : t("f_" + c.f);
+const precioTxt = n => n == null ? t("a_confirmar") : precio(n);
 const guardar = () => { try{ localStorage.setItem("agrio-carrito", JSON.stringify(carrito)); }catch(e){} };
 const obra = id => OBRAS.find(o => o.id === id);
 const descDe = o => (o.panel && o.d[LANG]) || t("k_desc_ej");
@@ -906,19 +949,32 @@ function pintarCarrito(){
   if (!n){ lista.innerHTML = `<li class="ca-vacio" style="display:block;border:0">${t("ca_vacio")}</li>`; $("#caPie").hidden = true; }
   else {
     $("#caPie").hidden = false;
-    lista.innerHTML = carrito.map(id => { const o = obra(id); return `<li><img src="${o.img}" alt=""><div><b>${o.t[LANG]}</b><span>${precio(o.precio)}</span></div><button type="button" data-quitar="${id}">${t("ca_quitar")}</button></li>`; }).join("")
-      + `<li class="ca-pasos"><h3>${t("ca_como")}</h3><ol>${["k_p2", "k_p3"].map(k => { const [a, b] = t(k).split("|"); return `<li><b>${a}</b><span>${b}</span></li>`; }).join("")}</ol><small>${t("k_ref_compra")}</small></li>`;   // cómo sigue la compra: acabado y coordinación
-    const total = carrito.reduce((s, id) => s + obra(id).precio, 0);
-    $("#caTotal").textContent = precio(total);
-    $("#caWa").href = waURL(t("wa_carrito") + "\n" + carrito.map(id => `- ${obra(id).t[LANG]} (${precio(obra(id).precio)})`).join("\n") + `\n${t("ca_total")}: ${precio(total)}`);
+    lista.innerHTML = carrito.map(c => { const o = obra(c.id); return `<li><img src="${o.img}" alt=""><div><b>${o.t[LANG]}</b><span class="ca-f">${etqFormato(c)}</span><span>${precioTxt(precioDe(o, c.f, c.l))}</span></div><button type="button" data-quitar="${c.id}">${t("ca_quitar")}</button></li>`; }).join("")
+      + `<li class="ca-pasos"><h3>${t("k_compra")}</h3><ol>${["k_p1", "k_p2", "k_p3"].map(k => { const [a, b] = t(k).split("|"); return `<li><b>${a}</b><span>${b}</span></li>`; }).join("")}</ol><small>${t("k_ref_compra")}</small></li>`;   // cómo sigue la compra: acabado y coordinación
+    // digital: se paga completo; impresa o enmarcada: el anticipo al pedir y el resto (más el envío) al entregar
+    let total = 0, hoy = 0, falta = false, faltaF = false; const fis = carrito.some(c => FISICO(c.f));
+    carrito.forEach(c => { const v = precioDe(obra(c.id), c.f, c.l); if (v == null){ falta = true; if (FISICO(c.f)) faltaF = true; return; } total += v; hoy += FISICO(c.f) ? Math.round(v * PRECIOS.anticipo / 100) : v; });
+    const cifra = (n, f) => !f ? precio(n) : n ? `${precio(n)} + ${t("a_confirmar").toLowerCase()}` : t("a_confirmar");   // sin recargo definido no se muestra $0
+    $("#caTotal").textContent = cifra(total, falta);
+    const cu = $("#caCuentas"); cu.hidden = !fis;
+    if (fis) cu.innerHTML = `<p><span>${t("ca_hoy")}</span><b>${cifra(hoy, falta)}</b></p><p><span>${t("ca_entrega")}</span><b>${cifra(total - hoy, faltaF)} ${t("ca_mas_envio")}</b></p>`;
+    $("#caEnvioL").hidden = !fis;
+    const envio = fis ? $("#caEnvio").value.trim() : "";
+    $("#caWa").href = waURL(t("wa_carrito") + "\n" + carrito.map(c => `- ${obra(c.id).t[LANG]} · ${etqFormato(c)} (${precioTxt(precioDe(obra(c.id), c.f, c.l))})`).join("\n") + `\n${t("ca_total")}: ${cifra(total, falta)}`
+      + (fis ? `\n${t("wa_hoy")}: ${cifra(hoy, falta)}\n${t("wa_entrega")}: ${cifra(total - hoy, faltaF)} ${t("ca_mas_envio")}` + (envio ? `\n${t("wa_envio")}: ${envio}` : "") : ""));
   }
   pintarBotonCompra();
 }
-function alternar(id){
-  const i = carrito.indexOf(id);
-  if (i < 0){ carrito.push(id); avisar(t("av_agregada")); } else { carrito.splice(i, 1); avisar(t("av_quitada")); }
+/* agrega la obra con su formato; si ya estaba igual, la quita; si estaba con otro formato, lo cambia */
+function alternar(id, f = "dig", l = "nc"){
+  const i = carrito.findIndex(c => c.id === id), c = {id, f, l:f === "dig" ? l : "nc"};
+  if (i < 0){ carrito.push(c); avisar(t("av_agregada")); }
+  else if (carrito[i].f === c.f && carrito[i].l === c.l){ carrito.splice(i, 1); avisar(t("av_quitada")); }
+  else { carrito[i] = c; avisar(t("av_agregada")); }
   guardar(); pintarCarrito();
 }
+try { const e = localStorage.getItem("agrio-envio"); if (e) $("#caEnvio").value = e; } catch(e){}
+$("#caEnvio").addEventListener("input", e => { try{ localStorage.setItem("agrio-envio", e.target.value); }catch(er){} pintarCarrito(); });
 $("#caLista").addEventListener("click", e => { const b = e.target.closest("[data-quitar]"); if (b) alternar(b.dataset.quitar); });
 $("#caAbrir").addEventListener("click", () => { pintarCarrito(); $("#carrito").showModal(); });
 /* el carrito sale deslizándose a la derecha (también con Esc o tocando fuera) */
@@ -957,10 +1013,9 @@ Object.assign(T.es, {
   k_tinta:"Tinta negra", k_cta:"Pide una comisión →", 
   k_meta2:"(02 — Sobre mí)|Contenido: 1 artista", k_nodoblar:"No doblar", k_marca:"Tattoo artist · Ilustrador · Bogotá", k_intro:"(01—N introducción)",
   k_resumen:"Resumen|del artista", k_pend:"Texto pendiente",
-  
   k_gale:"Esta es una galería donde lo agrio se vuelve divertido. Explora un universo de ilustraciones 100 % originales del autor o solicita con un encargo personalizado.",
   k_gale_hl:"lo agrio", k_spec:"Arte digital|y análogo·Impresiones|firmadas·Comisiones|abiertas",
-  k_como:"¿Cómo puedes encargar una comisión?", k_desc_ej:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", k_b_comprar:"Comprar", k_b_consultar:"Consultar", k_b_en:"En carrito", k_c1:"Define el encuadre|Elige el nivel de detalle de tu pieza (retrato, plano medio o cuerpo completo con escenario).", k_c2:"Suelta tu idea|Cuéntanos el concepto, añade referencias y especifica ese toque ácido o retorcido que buscas.", k_c3:"Aprueba y recibe|Revisamos juntos el boceto inicial, damos los últimos retoques y te entregamos tu obra 100 % original.", k_compra:"¿Cómo puedes comprar una ilustración?", k_desde:"Desde", k_ref_compra:"* Los precios son de referencia: el valor final depende de las especificaciones de tu pedido (tamaño, acabado y envío).", k_ref_com:"* Los precios son de referencia: el valor final depende de las especificaciones de tu encargo (nivel de detalle, personajes y escenario).", k_p1:"Elige tu obra|Explora la galería y selecciona la ilustración que más conecte con tu lado oscuro.", k_p2:"Configura el acabado|Define el tamaño y elige cómo quieres llevarla: archivo digital, lámina impresa o cuadro enmarcado.", k_p3:"Confirma y coordina|Los pedidos se gestionan por orden de llegada. Si eliges formato físico, te contactaremos por correo para ajustar costos de envío y cuadrar la fecha exacta de entrega según tu ubicación.",
+  k_como:"¿Cómo puedes encargar una comisión?", k_desc_ej:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", k_b_comprar:"Comprar", k_b_consultar:"Consultar", k_b_en:"En carrito", k_c1:"Define el encuadre|Elige el nivel de detalle de tu pieza (retrato, plano medio o cuerpo completo con escenario).", k_c2:"Suelta tu idea|Cuéntanos el concepto, añade referencias y especifica ese toque ácido o retorcido que buscas.", k_c3:"Confirma y recibe|Tu encargo empieza al pagar al menos el 50 %. Revisamos el boceto, damos los últimos retoques y, con el resto pagado, te entregamos tu obra 100 % original.", k_compra:"¿Cómo puedes comprar una ilustración?", k_desde:"Desde", k_ref_compra:"* Los precios son de referencia: el valor final depende de las especificaciones de tu pedido (tamaño, acabado y envío).", k_ref_com:"* Los precios son de referencia: el valor final depende de las especificaciones de tu encargo (nivel de detalle, personajes y escenario).", k_p1:"Elige tu obra|Explora la galería y selecciona la ilustración que más conecte con tu lado oscuro.", k_p2:"Configura el acabado|Define el tamaño y elige cómo quieres llevarla: archivo digital, lámina impresa o cuadro enmarcado.", k_p3:"Paga y confirma|Tu pedido se confirma con el pago: lo digital, completo; lo impreso o enmarcado, al menos el 50 % (el resto y el envío, al entregar). Luego te escribimos para cuadrar la fecha según tu ubicación.",
    k_ilu:"Ilustraciones", 
   k_disp:"Disponible", k_agot:"Agotada", k_fragil2:"Frágil", k_arriba2:"Esta cara arriba"
 });
@@ -978,10 +1033,9 @@ Object.assign(T.en, {
   k_tinta:"Black ink", k_cta:"Request a commission →", 
   k_meta2:"(02 — About)|Contents: 1 artist", k_nodoblar:"Do not bend", k_marca:"Tattoo artist · Illustrator · Bogotá", k_intro:"(01—N introduction)",
   k_resumen:"Artist|summary", k_pend:"Text pending",
-  
   k_gale:"This is a gallery where the sour turns fun. Explore a universe of 100 % original illustrations by the artist or request a custom commission.",
   k_gale_hl:"the sour", k_spec:"Digital and|analog art·Signed|prints·Commissions|open",
-  k_como:"How can you commission a piece?", k_desc_ej:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", k_b_comprar:"Buy", k_b_consultar:"Ask", k_b_en:"In cart", k_c1:"Set the framing|Choose your piece's level of detail (portrait, medium shot or full body with a setting).", k_c2:"Drop your idea|Tell us the concept, add references and describe that sour or twisted touch you're after.", k_c3:"Approve and receive|We review the first sketch together, add the final touches and deliver your 100 % original piece.", k_compra:"How can you buy an illustration?", k_desde:"From", k_ref_compra:"* Prices are a reference: the final cost depends on your order's specifications (size, finish and shipping).", k_ref_com:"* Prices are a reference: the final cost depends on your commission's specifications (level of detail, characters and setting).", k_p1:"Choose your piece|Explore the gallery and pick the illustration that best connects with your dark side.", k_p2:"Set the finish|Choose the size and how you want it: digital file, printed sheet or framed piece.", k_p3:"Confirm and coordinate|Orders are handled in order of arrival. If you choose a physical format, we'll email you to settle shipping costs and the exact delivery date for your location.",
+  k_como:"How can you commission a piece?", k_desc_ej:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.", k_b_comprar:"Buy", k_b_consultar:"Ask", k_b_en:"In cart", k_c1:"Set the framing|Choose your piece's level of detail (portrait, medium shot or full body with a setting).", k_c2:"Drop your idea|Tell us the concept, add references and describe that sour or twisted touch you're after.", k_c3:"Confirm and receive|Your piece starts once you pay at least 50%. We review the sketch, add the final touches and, with the rest paid, deliver your 100 % original piece.", k_compra:"How can you buy an illustration?", k_desde:"From", k_ref_compra:"* Prices are a reference: the final cost depends on your order's specifications (size, finish and shipping).", k_ref_com:"* Prices are a reference: the final cost depends on your commission's specifications (level of detail, characters and setting).", k_p1:"Choose your piece|Explore the gallery and pick the illustration that best connects with your dark side.", k_p2:"Set the finish|Choose the size and how you want it: digital file, printed sheet or framed piece.", k_p3:"Pay and confirm|Your order is confirmed with payment: digital in full; printed or framed, at least 50% (the rest and shipping on delivery). Then we'll write to set the date for your location.",
    k_ilu:"Illustrations", 
   k_disp:"Available", k_agot:"Sold out", k_fragil2:"Fragile", k_arriba2:"This side up"
 });
@@ -1051,7 +1105,7 @@ function armarBento(){
 var pintarBotonCompra = function(){
   document.querySelectorAll("#bento .accion").forEach(b => {
     const o = obra(b.dataset.id);
-    if (!o.agotada){ const en = carrito.includes(o.id); b.textContent = en ? t("en_carrito") : t("comprar"); b.classList.toggle("en-carrito", en); }
+    if (!o.agotada){ const en = !!enCarrito(o.id); b.textContent = en ? t("en_carrito") : t("comprar"); b.classList.toggle("en-carrito", en); }
     else b.textContent = t("consultar");
   });
   const vis = document.getElementById("visor"); if (vis && vis.open) pintarVisor();
@@ -1063,9 +1117,7 @@ $("#bento").addEventListener("click", e => {
 });
 function comprar(o, img){
   if (o.agotada){ window.open(waURL(t("wa_consultar", {t:o.t[LANG]})), "_blank", "noopener"); return; }
-  const nueva = !carrito.includes(o.id);
-  alternar(o.id);
-  if (nueva) volarAlCarrito(o, img);
+  abrirVisor(o.id, img);   // primero se elige el formato (y el uso si es digital) en el detalle
 }
 
 /* ============ Al comprar, la ilustración vuela al carrito en cuadritos ============
@@ -1114,33 +1166,39 @@ function volarAlCarrito(o, img){
 
 /* ============ Detalle de la obra: en grande, con zoom y flechas ============ */
 const visor = $("#visor"), vImg = $("#vImg"), vEscena = $("#vEscena");
-let vIdx = 0, vZoom = false, vBase = null, vArrastre = null, vMovido = false;
+let vIdx = 0, vZoom = false, vBase = null, vArrastre = null, vMovido = false, vSel = {f:"dig", l:"nc"};
+const elegirSel = id => { const c = enCarrito(id); vSel = c ? {f:c.f, l:c.l || "nc"} : {f:"dig", l:"nc"}; };   // si ya está en el carrito, se abre con su formato
 function pintarVisor(){
   const o = OBRAS[vIdx], disp = !o.agotada;
   $("#vN").textContent = (vIdx + 1) + " / " + OBRAS.length;
   $("#vTitulo").textContent = o.t[LANG];
   $("#vDesc").textContent = descDe(o);   // la misma descripción de la ficha; el tamaño se elige en el flujo de compra
-  $("#vPrecio").textContent = precio(o.precio);
-  const b = $("#vAccion"), en = carrito.includes(o.id);
-  b.className = "accion" + (disp ? (en ? " en-carrito" : "") : " consultar");
-  b.textContent = disp ? (en ? t("en_carrito") : t("comprar")) : t("consultar");
+  const c = enCarrito(o.id), igual = c && c.f === vSel.f && (vSel.f !== "dig" || c.l === vSel.l);
+  $("#vPrecio").textContent = disp ? precioTxt(precioDe(o, vSel.f, vSel.l)) : precio(o.precio);
+  $("#vOpc").hidden = !disp; $("#vUsoG").hidden = vSel.f !== "dig";
+  $("#vF").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.f === vSel.f)));
+  $("#vL").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.l === vSel.l)));
+  $("#vInfo").textContent = vSel.f === "dig" ? t("v_info_dig") : t("v_info_fis", {p:PRECIOS.anticipo});
+  const b = $("#vAccion");
+  b.className = "accion" + (disp ? (igual ? " en-carrito" : "") : " consultar");
+  b.textContent = disp ? (igual ? t("en_carrito") : c ? t("v_cambiar") : t("comprar")) : t("consultar");
   vImg.alt = o.t[LANG]; vImg.style.filter = "";
 }
 function quitarZoom(){ Z.s = 1; Z.x = Z.y = 0; vBase = null; vImg.style.transform = ""; vZoom = false; visor.classList.remove("zoom", "arrastra"); }
 function mostrarObra(i, dir){
-  vIdx = (i + OBRAS.length) % OBRAS.length; quitarZoom();
+  vIdx = (i + OBRAS.length) % OBRAS.length; quitarZoom(); elegirSel(OBRAS[vIdx].id);
   vImg.src = OBRAS[vIdx].img; pintarVisor();
   if (dir && !reducido) vImg.animate([{opacity:0, translate:`${dir * 46}px 0`}, {opacity:1, translate:"0 0"}], {duration:340, easing:"cubic-bezier(.2,.8,.2,1)"});
 }
 async function abrirVisor(id, desde){
-  vIdx = OBRAS.findIndex(o => o.id === id); quitarZoom();
+  vIdx = OBRAS.findIndex(o => o.id === id); quitarZoom(); elegirSel(id);
   vImg.src = OBRAS[vIdx].img; pintarVisor();
   visor.showModal(); html.classList.add("fijo");
   if (reducido || !desde) return;
   try { await vImg.decode(); } catch(e){}
   const a = desde.getBoundingClientRect(), b = vImg.getBoundingClientRect();
   if (!a.width || !b.width) return;
-  vImg.animate([{translate:`${a.left - b.left + (a.width - b.width) / 2}px ${a.top - b.top + (a.height - b.height) / 2}px`, scale:String(a.width / b.width)}, {translate:"0 0", scale:"1"}], {duration:460, easing:"cubic-bezier(.2,.8,.2,1)"});
+  vImg.animate([{transformOrigin:"50% 50%", translate:`${a.left - b.left + (a.width - b.width) / 2}px ${a.top - b.top + (a.height - b.height) / 2}px`, scale:String(a.width / b.width)}, {transformOrigin:"50% 50%", translate:"0 0", scale:"1"}], {duration:460, easing:"cubic-bezier(.2,.8,.2,1)"});
 }
 visor.addEventListener("close", () => { quitarZoom(); html.classList.remove("fijo"); });
 $("#vCerrar").addEventListener("click", () => visor.close());
@@ -1148,7 +1206,12 @@ $("#vCerrar").addEventListener("click", () => visor.close());
 visor.addEventListener("click", e => { if (e.target === visor || e.target === vEscena || e.target.classList.contains("visor-pie")) visor.close(); });
 $("#vAnt").addEventListener("click", () => mostrarObra(vIdx - 1, -1));
 $("#vSig").addEventListener("click", () => mostrarObra(vIdx + 1, 1));
-$("#vAccion").addEventListener("click", () => { comprar(OBRAS[vIdx], vImg); pintarVisor(); });
+$("#vAccion").addEventListener("click", () => {
+  const o = OBRAS[vIdx]; if (o.agotada){ comprar(o, vImg); return; }
+  const nueva = !enCarrito(o.id); alternar(o.id, vSel.f, vSel.l); if (nueva) volarAlCarrito(o, vImg); pintarVisor();
+});
+$("#vF").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b){ vSel.f = b.dataset.f; pintarVisor(); } });
+$("#vL").addEventListener("click", e => { const b = e.target.closest("[data-l]"); if (b){ vSel.l = b.dataset.l; pintarVisor(); } });
 visor.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft"){ e.preventDefault(); mostrarObra(vIdx - 1, -1); }
   if (e.key === "ArrowRight"){ e.preventDefault(); mostrarObra(vIdx + 1, 1); }
@@ -1697,7 +1760,7 @@ function caraIlus(x, dib, cel){
     const obras = OBRAS.slice(i0, i0 + COLS);
     let x0 = 500 - (obras.length * cw + (obras.length - 1) * G2) / 2;
     obras.forEach(o => {
-      const disp = !o.agotada, en = carrito.includes(o.id), im = IMG[o.id], xi = x0 + PI, wi = cw - 2 * PI;
+      const disp = !o.agotada, en = !!enCarrito(o.id), im = IMG[o.id], xi = x0 + PI, wi = cw - 2 * PI;
       p.marcoGrano(x0, y, cw, altoFicha, COL.deco, 3);   // cada obra se agrupa con un borde gris granulado (sin fondo)
       zonas.push({tipo:"ficha", id:o.id, x:x0, y, w:cw, h:altoFicha, etq:""});   // la ficha entera se ilumina en salmón al seleccionar su imagen o su botón
       if (im){ const iw = im.width, ih = im.height, k = Math.min(wi / iw, (fh - 2 * PI) / ih), w = iw * k, h = ih * k; p.img(im, x0 + (cw - w) / 2, y + PI + (fh - 2 * PI - h) / 2, w, h); }
@@ -1743,7 +1806,6 @@ function caraIlus(x, dib, cel){
   }
   y += 30;
   // carácter 2: la curita, gastada, al final de la caja a la izquierda
-  if (CURITA){ const w = cel ? 345 : 300; caracterSuelto(p, w * .3, y + w * .12, w, -12, CURITA); y += w * .3; }   // sale por el borde izquierdo y por el final de la caja: una esquina queda cortada
   return {alto:y, zonas, marcas};
 }
 
@@ -2796,6 +2858,7 @@ async function cargarDeNube(){
       [obras, tipos, aj] = await Promise.all([f("obras?select=*&visible=eq.true&order=orden"), f("comision_tipos?select=*&order=n"), f("ajustes?select=*").catch(() => null)]);
     } else if (vista){ const d = JSON.parse(localStorage.getItem("agrio-panel-demo") || "null"); if (d){ obras = (d.obras || []).filter(o => o.visible !== false).sort((a, b) => (a.orden || 0) - (b.orden || 0)); tipos = d.comision_tipos; aj = d.ajustes; } }
   } catch(e){ console.error(e); return; }
+  if (aj && aj[0]){ const a = aj[0]; PRECIOS = {com:a.recargo_comercial ?? null, imp:a.recargo_impresa ?? null, enm:a.recargo_enmarcada ?? null, anticipo:a.anticipo ?? 50}; }   // precios por formato (Ajustes del panel)
   if (aj && aj[0] && aj[0].comisiones_abiertas === false){   // comisiones cerradas desde el panel: en lugar del formulario, el aviso
     html.classList.add("com-cerradas"); ["es", "en"].forEach(l => { T[l].form_t = T[l].cerr_t; T[l].form_sub2 = T[l].cerr_s; });
     document.querySelectorAll("#panelCom [data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
@@ -2807,7 +2870,7 @@ async function cargarDeNube(){
     obras.forEach(o => { const img = /^(https:|data:image\/)/.test(o.imagen_url || "") ? o.imagen_url.replace(/["'<>]/g, "") : "img/" + encodeURIComponent(o.id) + ".jpg", es = limpio(o.nombre_es), des = limpio(o.descripcion_es);
       const ob = {id:limpio(o.id), img, nube:img === o.imagen_url, panel:true, precio:+o.precio || 0, agotada:!!o.agotada, color:"#3a3a3d", t:{es, en:limpio(o.nombre_en) || es}, d:{es:des, en:limpio(o.descripcion_en) || des}};
       [ob.ancho, ob.alto] = DIM[o.id] || [3, 4]; OBRAS.push(ob); });
-    carrito = carrito.filter(id => OBRAS.some(o => o.id === id && !o.agotada)); guardar(); armarBento(); pintarCarrito();
+    carrito = carrito.filter(c => OBRAS.some(o => o.id === c.id && !o.agotada)); guardar(); armarBento(); pintarCarrito();
   }
   if (tipos && tipos.length){
     tipos.forEach(c => ["es", "en"].forEach(l => { const D = T[l], k = "c" + c.n, v = (a, b) => limpio(c[a + "_" + l] || c[a + "_es"]) || D[k + b] || "";

@@ -28,6 +28,8 @@ body::before{content:"";position:fixed;inset:-1px;z-index:-1;background:radial-g
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
+.seg.pagoSeg{flex-wrap:wrap}
+.seg.pagoSeg button{flex:1 1 calc(50% - 4px)}
 svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 :is(button,a,select,[tabindex]):focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
@@ -312,6 +314,9 @@ button.tarjetaP .arr>span{flex:none}
 .bento.ajustes form .boton{width:100%;min-height:48px;margin-top:14px}
 .bento.ajustes .dosB .boton{min-height:48px}
 .cabA{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
+.lS{display:flex!important;align-items:center;justify-content:space-between;gap:8px}
+.bento.ajustes .campo{width:100%;margin-bottom:12px}
+.bento.ajustes .boton.ancho{margin-top:0}
 .estW{padding:5px 9px;border-radius:8px;background:var(--celda2);font-size:11.5px;line-height:1.2;font-weight:700}
 .estW.si{background:var(--fiF);color:var(--fi)}.estW.prueba{background:var(--esF);color:var(--es)}
 .lin1{padding:9px 0;border-top:1px solid var(--linea)}.lin1:first-child{border-top:0;padding-top:0}
@@ -585,13 +590,13 @@ function semilla(){
       {id:c4, nombre:"Cliente de ejemplo 4", correo:"cliente4@ejemplo.com", whatsapp:"", ciudad:"Pereira", notas:"", creado:new Date(ahora - 45 * dia).toISOString()}],
     pedidos:[{id:p1, numero:1, tipo:"comision", estado:"proceso", cliente_id:c1, comision_n:2, formato:"dig", especificaciones:"Ejemplo: personaje con capa y su gato.", monto:420000, pago:"pagado", pagado_en:new Date(ahora - 10 * dia).toISOString(), fecha_entrega:new Date(ahora + 6 * dia).toISOString().slice(0, 10), notas:"", creado:new Date(ahora - 18 * dia).toISOString()},
       {id:p2, numero:2, tipo:"compra", estado:"proceso", cliente_id:c2, obra_id:"katana", formato:"imp", monto:350000, pago:"pagado", pagado_en:new Date(ahora - 8 * dia).toISOString(), fecha_entrega:new Date(ahora + 3 * dia).toISOString().slice(0, 10), notas:"", creado:new Date(ahora - 8 * dia).toISOString()},
-      {id:p3, numero:3, tipo:"comision", estado:"espera", cliente_id:c3, comision_n:1, formato:"dig", especificaciones:"Ejemplo: retrato para avatar.", monto:250000, pago:"sin", notas:"Llegó desde la web (es)", creado:new Date(ahora - 2 * dia).toISOString()},
+      {id:p3, numero:3, tipo:"comision", estado:"espera", cliente_id:c3, comision_n:1, formato:"dig", especificaciones:"Ejemplo: retrato para avatar.", monto:250000, pago:"proceso", notas:"Llegó desde la web (es)", creado:new Date(ahora - 2 * dia).toISOString()},
       {id:p4, numero:4, tipo:"compra", estado:"finalizado", cliente_id:c1, obra_id:"tigre", formato:"enm", monto:400000, pago:"pagado", pagado_en:new Date(ahora - 30 * dia).toISOString(), notas:"", creado:new Date(ahora - 30 * dia).toISOString()},
       {id:uid(), numero:5, tipo:"compra", estado:"finalizado", cliente_id:c2, obra_id:"katana", formato:"imp", monto:350000, pago:"pagado", pagado_en:f(-22), notas:"", creado:f(-22)},
       {id:uid(), numero:6, tipo:"compra", estado:"finalizado", cliente_id:c4, obra_id:"espinas", formato:"enm", monto:450000, pago:"pagado", pagado_en:f(-14), notas:"", creado:f(-14)},
       {id:uid(), numero:7, tipo:"comision", estado:"proceso", cliente_id:c4, comision_n:3, formato:"imp", especificaciones:"Ejemplo: dos personajes en un mercado nocturno.", monto:750000, pago:"pagado", pagado_en:f(-25), fecha_entrega:f(-2).slice(0, 10), notas:"", creado:f(-27)},
       {id:uid(), numero:8, tipo:"compra", estado:"finalizado", cliente_id:c1, obra_id:"katana", formato:"dig", monto:350000, pago:"pagado", pagado_en:f(-6), notas:"", creado:f(-6)},
-      {id:uid(), numero:9, tipo:"comision", estado:"finalizado", cliente_id:c2, comision_n:1, formato:"dig", especificaciones:"Ejemplo: retrato con máscara.", monto:250000, pago:"sin", notas:"", creado:f(-33)},
+      {id:uid(), numero:9, tipo:"comision", estado:"finalizado", cliente_id:c2, comision_n:1, formato:"dig", especificaciones:"Ejemplo: retrato con máscara.", monto:250000, pago:"pagado", pagado_en:f(-30), notas:"", creado:f(-33)},
       {id:uid(), numero:10, tipo:"compra", estado:"espera", cliente_id:c3, obra_id:"oni", formato:"imp", monto:420000, pago:"proceso", notas:"", creado:f(0)},
       {id:uid(), numero:11, tipo:"compra", estado:"finalizado", cliente_id:c4, obra_id:"espinas", formato:"dig", monto:450000, pago:"pagado", pagado_en:f(-40), notas:"", creado:f(-40)}],
     pedido_eventos:[{id:uid(), pedido_id:p1, estado:"espera", nota:"Solicitud recibida desde la web", creado:new Date(ahora - 18 * dia).toISOString()}, {id:uid(), pedido_id:p1, estado:"proceso", nota:"", creado:new Date(ahora - 10 * dia).toISOString()}],
@@ -601,7 +606,7 @@ function semilla(){
 const VIEJOS = {nueva:"espera", cotizada:"espera", pendiente:"espera", cancelada:"espera", anticipo:"proceso", boceto:"proceso", pagada:"proceso", enviada:"proceso", entregada:"finalizado"};
 function migrar(d){   // datos de una demostración anterior
   d.obras.forEach(o => { if (o.agotada == null) o.agotada = !(+o.copias > 0); delete o.copias; });
-  (d.pedidos || []).forEach(p => { p.estado = VIEJOS[p.estado] || p.estado; if (!p.pago) p.pago = p.pagado === true || +p.pagado > 0 ? "pagado" : "sin"; delete p.pagado; delete p.anticipo; });
+  (d.pedidos || []).forEach(p => { p.estado = VIEJOS[p.estado] || p.estado; if (!p.pago) p.pago = p.pagado === true || +p.pagado > 0 ? "pagado" : "proceso"; if (p.pago === "sin") p.pago = "proceso"; delete p.pagado; delete p.anticipo; });
   (d.pedido_eventos || []).forEach(e => { if (e.estado) e.estado = VIEJOS[e.estado] || e.estado; }); delete d.ajustes;
   if ((d.v || 0) < 3){   // r56: sin instagram ni dirección; se suman pedidos de ejemplo si solo están los de ejemplo
     d.clientes.forEach(x => { delete x.instagram; delete x.direccion; });
@@ -747,9 +752,9 @@ function atencion(p){
   const curso = p.estado !== "finalizado", d = p.fecha_entrega ? Math.round((dia(p.fecha_entrega) - hoyMedio()) / DIA) : null, edad = Math.max(0, Math.floor((Date.now() - new Date(p.creado)) / DIA));
   if (curso && d != null && d < 0) return {peso:1000 - d, alta:true, txt:tr(`Entrega vencida ${hace(-d)}`, `Overdue, ${hace(-d)}`)};
   if (curso && d != null && d <= 3) return {peso:900 - d, alta:d <= 1, txt:d === 0 ? tr("Entrega hoy", "Due today") : d === 1 ? tr("Entrega mañana", "Due tomorrow") : tr(`Entrega en ${d} días`, `Due in ${d} days`)};
-  if (!curso) return p.pagado ? null : {peso:700, alta:true, txt:tr("Finalizado sin pagar", "Completed, unpaid")};
+  if (!curso) return p.pagado ? null : {peso:700, alta:true, txt:tr("Finalizado con saldo pendiente", "Completed, balance due")};
   if (p.estado === "espera") return {peso:500 + edad, alta:edad >= 3, txt:edad ? tr(`En espera ${hace(edad)}`, `On hold, ${hace(edad)}`) : tr("Llegó hoy", "Arrived today")};
-  if (!p.pagado) return {peso:600, alta:false, txt:p.pago === "proceso" ? tr("Pago en proceso", "Payment in process") : tr("En proceso sin pagar", "In progress, unpaid")};
+  if (!p.pagado) return {peso:600, alta:false, txt:p.pago === "anticipo" ? tr("Saldo al entregar", "Balance on delivery") : tr("Esperando el pago", "Awaiting payment")};
   if (d == null) return {peso:400, alta:false, txt:tr("Sin fecha de entrega", "No delivery date")};
   return d <= 7 ? {peso:300 - d, alta:false, txt:tr(`Entrega en ${d} días`, `Due in ${d} days`)} : null;
 }
@@ -812,7 +817,9 @@ function detallePedido(p, O){
 }
 let CACHE_O = [];
 const entregaTxt = p => p.fecha_entrega ? tr("Entrega ", "Due ") + diaMes(dia(p.fecha_entrega)) : p.estado === "finalizado" ? "" : tr("Sin fecha de entrega", "No delivery date");
-const PAGOS = [["sin", tr("Sin pagar", "Unpaid"), "vacio"], ["proceso", tr("Pago en proceso", "Payment in process"), "reloj"], ["pagado", tr("Pagado", "Paid"), "check"]];
+// un pedido solo se hace efectivo con al menos el anticipo pagado: no existe "sin pagar"
+const PAGOS = [["proceso", tr("Esperando el pago", "Awaiting payment"), "reloj"], ["anticipo", tr("Anticipo pagado", "Deposit paid"), "pago"], ["pagado", tr("Pagado", "Paid"), "check"]];
+const LICENCIAS = {personal:tr("Uso personal", "Personal use"), comercial:tr("Uso comercial", "Commercial use")};
 const pagoDe = p => PAGOS.find(x => x[0] === p.pago) || PAGOS[0];
 const pagoTxt = p => { const [k, n, i] = pagoDe(p); return `<span class="pago ${k}">${ico(i)}${n}</span>`; };
 
@@ -883,7 +890,7 @@ const arrastre = (() => {
 async function editarPedido(id, clientePre){
   const [P, C, O, T, E] = await Promise.all([db.lista("pedidos"), db.lista("clientes"), db.lista("obras"), db.lista("comision_tipos"), db.lista("pedido_eventos")]);
   CACHE_O = O; T.forEach(t => { tipoCom[t.n] = txt(t, "nombre"); });
-  const p = {...(P.find(x => x.id === id) || {tipo:"comision", estado:"espera", formato:"dig", pago:"sin"})}; if (clientePre) p.cliente_id = clientePre;
+  const p = {...(P.find(x => x.id === id) || {tipo:"comision", estado:"espera", formato:"dig", pago:"proceso"})}; if (clientePre) p.cliente_id = clientePre;
   const cl = C.find(x => x.id === p.cliente_id);
   const ev = E.filter(e => e.pedido_id === id).sort((a, b) => (b.creado || "").localeCompare(a.creado || ""));
   const opc = (arr, v) => arr.map(([k, n]) => `<option value="${esc(k)}" ${String(k) === String(v ?? "") ? "selected" : ""}>${esc(n)}</option>`).join("");
@@ -898,10 +905,11 @@ async function editarPedido(id, clientePre){
       <div class="dos"><label class="campo" data-solo="comision"><span>${tr("Tipo de comisión", "Commission type")}</span><select class="entrada" name="comision_n"><option value="">—</option>${opc(T.sort((a, b) => a.n - b.n).map(t => [t.n, txt(t, "nombre")]), p.comision_n)}</select></label>
         <label class="campo" data-solo="compra"><span>${tr("Ilustración", "Illustration")}</span><select class="entrada" name="obra_id"><option value="">—</option>${opc(O.map(o => [o.id, txt(o, "nombre")]), p.obra_id)}</select></label>
         <label class="campo"><span>${tr("Formato", "Format")}</span><select class="entrada" name="formato">${opc(Object.entries(FORMATOS), p.formato)}</select></label></div>
+      <label class="campo" data-lic><span>${tr("Uso del archivo", "File use")}</span><select class="entrada" name="licencia">${opc(Object.entries(LICENCIAS), p.licencia || "personal")}</select></label>
       <label class="campo" data-solo="comision"><span>${tr("Especificaciones", "Specifications")}</span><textarea class="entrada" name="especificaciones">${esc(p.especificaciones)}</textarea></label>
-      <div class="dos"><label class="campo"><span>${tr("Valor total (COP)", "Total price (COP)")}</span><input class="entrada" name="monto" inputmode="numeric" value="${p.monto ?? ""}"></label>
+      <div class="dos"><label class="campo"><span>${tr("Valor total (COP)", "Total price (COP)")}</span><input class="entrada" name="monto" inputmode="numeric" value="${p.monto ?? ""}"><small class="peq" id="eAnt"></small></label>
         </div>
-      <div class="campo"><span>${tr("Pago total", "Full payment")}</span><div class="seg" role="group" aria-label="${tr('Pago total', 'Full payment')}">${PAGOS.map(([k, n, i]) => `<button type="button" data-pago="${k}" aria-pressed="${pagoDe(p)[0] === k}">${ico(i)}${k === "proceso" ? tr("En proceso", "In process") : n}</button>`).join("")}</div></div>
+      <div class="campo"><span>${tr("Pago", "Payment")}</span><div class="seg pagoSeg" role="group" aria-label="${tr('Pago', 'Payment')}">${PAGOS.map(([k, n, i]) => `<button type="button" data-pago="${k}" aria-pressed="${pagoDe(p)[0] === k}">${ico(i)}${k === "proceso" ? tr("Esperando", "Awaiting") : n}</button>`).join("")}</div></div>
       <div class="dos"><label class="campo"><span>${tr("Envío / dirección", "Shipping / address")}</span><input class="entrada" name="envio" value="${esc(p.envio)}"></label>
         <label class="campo"><span>${tr("Guía de envío", "Tracking number")}</span><input class="entrada" name="guia" value="${esc(p.guia)}"></label></div>
       <label class="campo"><span>${tr("Notas internas", "Internal notes")}</span><textarea class="entrada" name="notas">${esc(p.notas)}</textarea></label>
@@ -913,7 +921,8 @@ async function editarPedido(id, clientePre){
     let cliente_id = val(ed, "cliente_id");
     if (cliente_id === "__nuevo"){ avisar(tr("No se guardó el pedido", "The order was not saved"), {tipo:"mal", detalle:tr("Primero crea el cliente.", "Create the customer first.")}); return; }
     const tipo = val(ed, "tipo"), pago = ed.querySelector("[data-pago][aria-pressed=true]").dataset.pago, fila = {id:id || null, tipo, estado:val(ed, "estado"), cliente_id:cliente_id || null, comision_n:tipo === "comision" ? num(ed, "comision_n") : null, obra_id:tipo === "compra" ? (val(ed, "obra_id") || null) : null,
-      formato:val(ed, "formato"), especificaciones:val(ed, "especificaciones"), monto:num(ed, "monto"), pago, pagado_en:pago === "pagado" ? p.pagado_en || new Date().toISOString() : null, fecha_entrega:val(ed, "fecha_entrega") || null, envio:val(ed, "envio"), guia:val(ed, "guia"), notas:val(ed, "notas")};
+      formato:val(ed, "formato"), licencia:val(ed, "formato") === "dig" ? val(ed, "licencia") || "personal" : null, especificaciones:val(ed, "especificaciones"), monto:num(ed, "monto"), pago, pagado_en:pago === "pagado" ? p.pagado_en || new Date().toISOString() : null, fecha_entrega:val(ed, "fecha_entrega") || null, envio:val(ed, "envio"), guia:val(ed, "guia"), notas:val(ed, "notas")};
+    if (pago === "proceso" && fila.estado !== "espera"){ avisar(tr("No se guardó el pedido", "The order was not saved"), {tipo:"mal", detalle:tr("Un pedido solo se hace efectivo con al menos el anticipo pagado. Márcalo como «Anticipo pagado» o «Pagado», o déjalo en espera.", "An order only takes effect once at least the deposit is paid. Mark it «Deposit paid» or «Paid», or leave it on hold.")}); return; }
     if (id) fila.numero = p.numero;
     const g = await db.guardar("pedidos", fila), nota = val(ed, "nota_evento");
     if (!id || p.estado !== fila.estado || nota) await db.guardar("pedido_eventos", {pedido_id:g.id, estado:!id || p.estado !== fila.estado ? fila.estado : null, nota:!id ? tr("Pedido creado en el panel", "Order created in the panel") : nota});
@@ -926,6 +935,13 @@ async function editarPedido(id, clientePre){
     const tipoSel = ed.querySelector('[name="tipo"]'), sinc = () => ed.querySelectorAll("[data-solo]").forEach(e => { e.hidden = e.dataset.solo !== tipoSel.value; });
     tipoSel.onchange = sinc; sinc();
     const pg = ed.querySelectorAll("[data-pago]"); pg.forEach(b => b.onclick = () => pg.forEach(x => x.setAttribute("aria-pressed", String(x === b))));
+    // digital: se elige el uso; impreso, enmarcado o comisión: se muestra cuánto es el anticipo y cuánto queda para la entrega
+    let pctA = 50; const sF = ed.querySelector('[name="formato"]'), sT = ed.querySelector('[name="tipo"]'), iM = ed.querySelector('[name="monto"]');
+    const verPago = () => { const dig = sF.value === "dig", con = sT.value === "comision" || !dig, m = +String(iM.value).replace(/\D/g, "") || 0;
+      ed.querySelector("[data-lic]").hidden = !dig || sT.value === "comision";
+      ed.querySelector("#eAnt").textContent = con && m ? tr(`Anticipo (${pctA} %): ${pesos(Math.round(m * pctA / 100))} · al entregar: ${pesos(m - Math.round(m * pctA / 100))} + envío`, `Deposit (${pctA}%): ${pesos(Math.round(m * pctA / 100))} · on delivery: ${pesos(m - Math.round(m * pctA / 100))} + shipping`) : ""; };
+    [sF, sT].forEach(s => s.addEventListener("change", verPago)); iM.addEventListener("input", verPago); verPago();
+    leerAjustes().then(a => { pctA = a.anticipo ?? 50; verPago(); }).catch(() => {});
     ed.querySelector('[name="cliente_id"]').onchange = e => { if (e.target.value === "__nuevo") editarCliente(null, {pedido:id}); };
     const b = ed.querySelector("[data-borrar]"); if (b) b.onclick = async () => { if (!await confirmar({titulo:tr(`¿Borrar el pedido #${p.numero}?`, `Delete order #${p.numero}?`), texto:tr("También se borra su historial. No se puede deshacer.", "Its history is deleted too. This cannot be undone."), boton:tr("Borrar", "Delete")})) return; try { await db.borrar("pedidos", id); } catch(e){ return error(tr("No se pudo borrar el pedido", "Could not delete the order"), e); } avisar(tr("Pedido borrado", "Order deleted"), {detalle:`#${p.numero}`}); cerrarEditor(); refrescar(); };
     const vc = ed.querySelector("[data-vercli]"); if (vc) vc.onclick = e => { e.preventDefault(); editarCliente(vc.dataset.vercli); };
@@ -1132,7 +1148,7 @@ async function editarTipo(n){
 }
 
 /* AJUSTES */
-const leerAjustes = async () => ({id:1, comisiones_abiertas:true, cobros_pausados:false, wompi_llave:"", ...((await db.lista("ajustes"))[0] || {})});
+const leerAjustes = async () => ({id:1, comisiones_abiertas:true, cobros_pausados:false, wompi_llave:"", recargo_comercial:null, recargo_impresa:null, recargo_enmarcada:null, anticipo:50, ...((await db.lista("ajustes"))[0] || {})});
 /* Wompi: la llave pública se comprueba con Wompi; las privadas nunca se guardan aquí */
 const METODOS = {CARD:tr("Tarjetas", "Cards"), PSE:"PSE", NEQUI:"Nequi", BANCOLOMBIA_TRANSFER:tr("Botón Bancolombia", "Bancolombia button"), BANCOLOMBIA_QR:"QR Bancolombia", BANCOLOMBIA_COLLECT:tr("Corresponsal Bancolombia", "Bancolombia agent"), DAVIPLATA:"DaviPlata", PCOL:tr("Puntos Colombia", "Puntos Colombia"), BNPL_BANCOLOMBIA:tr("Cuotas Bancolombia", "Bancolombia installments"), SU_PLUS:"SU+ Pay"};
 async function wompi(llave){
@@ -1147,11 +1163,29 @@ VISTAS.ajustes = async c => {
       <section class="carta w"><div class="cabA"><span class="ic">${ico("pago")}</span><span class="estW ${ll ? prueba ? "prueba" : "si" : ""}">${ll ? prueba ? tr("Modo de prueba", "Test mode") : tr("Conectado", "Connected") : tr("Sin conectar", "Not connected")}</span></div><h2>${tr("Pagos con Wompi", "Payments with Wompi")}</h2>
         ${ll ? `<dl class="datosL" id="wD"><div class="lin1"><dt>${tr("Comercio", "Business")}</dt><dd id="wN">…</dd></div><div class="lin1"><dt>${tr("Medios de pago", "Payment methods")}</dt><dd id="wM">…</dd></div><div class="lin1"><dt>${tr("Llave pública", "Public key")}</dt><dd>${esc(ll.slice(0, 9))}••••${esc(ll.slice(-4))}</dd></div></dl><p class="peq">${tr("Falta conectar la firma del servidor para cobrar desde la web.", "The server signature still has to be connected to charge on the site.")}</p><div class="dosB"><a class="boton" href="https://comercios.wompi.co" target="_blank" rel="noopener">${tr("Abrir Wompi", "Open Wompi")}</a><button class="boton rojo" type="button" id="wQ">${tr("Desconectar", "Disconnect")}</button></div>`
         : `<form id="wF" novalidate><label class="campo"><span>${tr("Llave pública", "Public key")}</span><input class="entrada" name="llave" placeholder="pub_prod_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><p class="peq">${tr("Está en Wompi, en Desarrolladores. Pega solo la pública: las llaves privadas no van aquí.", "Find it in Wompi, under Developers. Paste only the public one: private keys don't go here.")}</p><button class="boton verde">${tr("Conectar", "Connect")}</button></form>`}</section>
+      <section class="carta w"><span class="ic">${ico("pago")}</span><h2>${tr("Precios por formato", "Prices by format")}</h2>
+        <p class="peq">${tr("El precio de cada obra es el digital de uso personal. Aquí defines cuánto suma cada formato. Si dejas uno vacío, en la web sale «a confirmar».", "Each artwork's price is the digital personal-use one. Set here how much each format adds. If you leave one empty, the site shows “to be confirmed”.")}</p>
+        <form id="pF" novalidate><div class="dos">
+          <label class="campo"><span>${tr("Uso comercial (+ %)", "Commercial use (+ %)")}</span><input class="entrada" name="recargo_comercial" inputmode="numeric" placeholder="${tr("Ej.: 100", "E.g.: 100")}" value="${aj.recargo_comercial ?? ""}"></label>
+          <label class="campo"><span>${tr("Anticipo (%)", "Deposit (%)")}</span><input class="entrada" name="anticipo" inputmode="numeric" value="${aj.anticipo ?? 50}"></label></div>
+          <div class="dos"><label class="campo"><span>${tr("Impresa (+ COP)", "Print (+ COP)")}</span><input class="entrada" name="recargo_impresa" inputmode="numeric" placeholder="${tr("Ej.: 80000", "E.g.: 80000")}" value="${aj.recargo_impresa ?? ""}"></label>
+          <label class="campo"><span>${tr("Enmarcada (+ COP)", "Framed (+ COP)")}</span><input class="entrada" name="recargo_enmarcada" inputmode="numeric" placeholder="${tr("Ej.: 180000", "E.g.: 180000")}" value="${aj.recargo_enmarcada ?? ""}"></label></div>
+          <p class="peq">${tr("Ningún pedido se hace efectivo sin pagar al menos el 50 %. Lo impreso, lo enmarcado y las comisiones se pagan con anticipo; el resto y el envío, al entregar. Lo digital se paga completo.", "No order takes effect until at least 50% is paid. Prints, framed pieces and commissions are paid with a deposit; the rest and shipping on delivery. Digital is paid in full.")}</p>
+          <button class="boton verde">${ico("check")}${tr("Guardar precios", "Save prices")}</button></form></section>
       <section class="carta"><div class="cabA"><span class="ic">${ico("pausa")}</span><button class="sw" type="button" role="switch" aria-checked="${act}" aria-label="${tr("Cobros activos", "Charges active")}" id="cP"></button></div><h2>${act ? tr("Cobros activos", "Charges active") : tr("Cobros en pausa", "Charges paused")}</h2><p class="peq">${act ? tr("La web deja comprar las ilustraciones.", "The site lets people buy illustrations.") : tr("La web no deja comprar hasta que los actives.", "The site won't let people buy until you turn them on.")}</p></section>
       <section class="carta"><span class="ic">${ico("nube")}</span><h2>${tr("Base de datos", "Database")}</h2><p>${DEMO ? tr("<b>Modo demostración.</b> No hay base de datos conectada: todo se guarda solo en este navegador. Para conectarla, hay que crear el proyecto en Supabase (la guía está en la carpeta del proyecto) y poner su dirección y su clave pública en <i>nube.js</i>.", "<b>Demo mode.</b> No database is connected: everything is saved only in this browser. To connect it, create the Supabase project (the guide is in the project folder) and put its URL and public key in <i>nube.js</i>.") : tr("<b>Conectado a la base de datos.</b> Los cambios se ven en la web al guardar.", "<b>Connected to the database.</b> Changes show on the site when you save.")}</p></section>
       <section class="carta"><span class="ic">${ico("ojo")}</span><h2>${tr("Ver la web", "View the site")}</h2><p class="peq">${DEMO ? tr("Se abre con los cambios de esta demostración.", "Opens with this demo's changes.") : tr("Se abre en otra pestaña.", "Opens in a new tab.")}</p><a class="boton" href="../${DEMO ? "?vista=panel" : ""}" target="_blank" rel="noopener">${ico("sale")}${tr("Abrir la web", "Open the site")}</a></section>
       <section class="carta"><span class="ic">${ico("bajar")}</span><h2>${tr("Respaldo", "Backup")}</h2><p class="peq">${tr("Un archivo con todos los pedidos, clientes, obras y comisiones.", "One file with every order, customer, artwork and commission.")}</p><button class="boton" type="button" id="aRes">${ico("bajar")}${tr("Descargar respaldo", "Download backup")}</button></section>
       ${DEMO ? `<section class="carta"><span class="ic">${ico("vuelve")}</span><h2>${tr("Datos de ejemplo", "Sample data")}</h2><p class="peq">${tr("Borra los cambios de la demostración y vuelve al inicio.", "Clears the demo's changes and starts over.")}</p><button class="boton rojo" type="button" id="aRst">${ico("vuelve")}${tr("Volver a los datos de ejemplo", "Restore sample data")}</button></section>` : ""}</div>`;
+  const pF = c.querySelector("#pF"); pF.onsubmit = async ev => {
+    ev.preventDefault(); const no = tr("No se guardaron los precios", "Prices were not saved"), n = k => { const v = pF[k].value.replace(/\D/g, ""); return v === "" ? null : +v; };
+    const cambio = {recargo_comercial:n("recargo_comercial"), recargo_impresa:n("recargo_impresa"), recargo_enmarcada:n("recargo_enmarcada"), anticipo:n("anticipo") ?? 50};
+    if (cambio.anticipo < 50 || cambio.anticipo > 100) return falta(pF, "anticipo", no, tr("El anticipo va de 50 a 100 %.", "The deposit goes from 50 to 100%."));
+    if (cambio.recargo_comercial != null && cambio.recargo_comercial > 1000) return falta(pF, "recargo_comercial", no, tr("Máximo 1000 %.", "Maximum 1000%."));
+    const bt = pF.querySelector("button"); bt.disabled = true;
+    if (await guardar(cambio)) avisar(tr("Precios guardados", "Prices saved"), {detalle:tr("La web ya los usa.", "The site uses them now.")});
+    bt.disabled = false;
+  };
   c.querySelector("#cP").onclick = async () => {
     if (act && !await confirmar({titulo:tr("¿Pausar los cobros?", "Pause charges?"), texto:tr("Nadie podrá comprar en la web hasta que los actives. Los pedidos en curso no cambian.", "Nobody can buy on the site until you turn them on. Current orders don't change."), boton:tr("Pausar", "Pause"), icono:"pausa"})) return;
     if (await guardar({cobros_pausados:act})){ avisar(act ? tr("Cobros en pausa", "Charges paused") : tr("Cobros activos", "Charges active"), {detalle:act ? tr("La web no deja comprar.", "The site won't let people buy.") : tr("La web vuelve a dejar comprar.", "The site lets people buy again.")}); refrescar(); }
